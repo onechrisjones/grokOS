@@ -4,17 +4,20 @@
 
 FreeBSD was the original target. Reality check: Asahi Linux is years ahead on Apple Silicon. We are now mapping the **lowest common denominator** Linux desktop that runs bare metal on the widest set of machines.
 
+**Display server decision: Wayland.**
+Apple Silicon effectively requires it. Asahi does not support native X11. Omarchy is Hyprland. We ship Wayland everywhere.
+
 ## Phase 0: Foundation (Now)
 
 - [x] Pivot to Linux
-- [ ] Document LCD matrix (`docs/LCD.md`)
-- [ ] Choose primary desktop stack (KDE Plasma via Fedora Asahi, or Hyprland via Omarchy)
-- [ ] Steam + Flatpak baseline
+- [x] Document LCD matrix (`docs/LCD.md`)
+- [x] Choose display server: **Wayland**
+- [ ] Steam + Flatpak baseline (script exists)
 
 ## Phase 1: Working LCD
 
 - Curated package list / first-boot script that works on both Fedora and Omarchy
-- Consistent theming and defaults
+- Consistent theming and defaults (phosphor / Michroma direction)
 - Steam install path (native or Flatpak)
 - Flatpak/Flathub as the App Store equivalent
 - Hardware notes for Intel Macs and old x86
@@ -38,5 +41,6 @@ FreeBSD was the original target. Reality check: Asahi Linux is years ahead on Ap
 - Rebuilding the kernel from scratch
 - Being a full macOS clone
 - Shipping the real Mac App Store
+- Supporting native X11
 
 Ship the widest LCD that works tonight. Expand as Asahi and Aurora expand.
