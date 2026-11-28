@@ -28,7 +28,8 @@ Native X11 is unsupported and broken on Apple Silicon. Fedora Asahi Remix is 100
 
 - **macOS virtualization** for real Mac App Store apps. See [MACOS-LAYER.md](MACOS-LAYER.md).
 - **Android / Waydroid** for Play Store and Android apps. See [ANDROID-LAYER.md](ANDROID-LAYER.md).
+- **Windows virtualization** for Microsoft Store and Windows apps. See [WINDOWS-LAYER.md](WINDOWS-LAYER.md).
 
-Both are clearly separate from the bare-metal host.
+All are clearly separate from the bare-metal host.
 
 This is the future LCD. Everything else is expansion on top of it.
