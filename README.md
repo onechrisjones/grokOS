@@ -20,11 +20,14 @@ One curated desktop experience on top of:
 
 ## Get Started Tonight
 
-- **x86 / Intel Mac**: Download Fedora Workstation or Omarchy and install.
-- **M1/M2 Mac**: From macOS Terminal run `curl https://alx.sh | sh` (Fedora Asahi Remix).
-- **Newer Apple Silicon**: Track [Omarchy Mac / Aurora](https://omarchy.org) — native installer for M1–M3 + Neo.
+See **[docs/TONIGHT.md](docs/TONIGHT.md)** for the full path.
 
-Full hardware matrix and install notes live in `docs/LCD.md` and `docs/hardware/`.
+- **M1/M2**: `curl https://alx.sh | sh` → then `scripts/first-boot.sh`  
+  Details: [docs/hardware/FEDORA-ASAHI.md](docs/hardware/FEDORA-ASAHI.md)
+- **x86 / Intel**: Fedora or Omarchy ISO → then `scripts/first-boot.sh`  
+  Details: [docs/hardware/OMARCHY.md](docs/hardware/OMARCHY.md)
+
+Full matrix: [docs/LCD.md](docs/LCD.md)
 
 ## Goals
 
