@@ -4,12 +4,12 @@
 
 ## Status
 
-This is day zero. The repo exists. The work does not... yet.
+Day zero is over. The repo has a base decision (GhostBSD), Steam path documented + installer script, package notes, and hardware testing template. Still no custom ISO yet — that comes after testing on real hardware.
 
 ### Reality check (as of Nov 2026)
 
-- **amd64 / old x86 / Intel MacBooks**: Feasible. FreeBSD already runs bare metal. Derivatives like GhostBSD and helloSystem prove you can ship a usable desktop. This is the starting point.
-- **Apple Silicon (M1/M2/M3/M4+) bare metal**: Experimental at best. Recent work has reached a root shell with SMP + NVMe + Ethernet on some hardware (e.g. M6 Mac mini). No framebuffer, no USB, incomplete power management. This is a multi-year reverse-engineering project. OpenBSD is further ahead here.
+- **amd64 / old x86 / Intel MacBooks**: Feasible. FreeBSD already runs bare metal. Derivatives like GhostBSD prove you can ship a usable desktop. This is the starting point.
+- **Apple Silicon (M1/M2/M3/M4+) bare metal**: Experimental at best. Recent work has reached a root shell with SMP + NVMe + Ethernet on some hardware. No usable framebuffer/desktop yet. Multi-year reverse-engineering. OpenBSD is further ahead.
 
 We do not pretend otherwise.
 
@@ -26,13 +26,22 @@ We do not pretend otherwise.
 - **Tier 2**: Older x86.
 - **Experimental**: Apple Silicon bare metal.
 
-## Getting Started
+## Getting Started (right now)
 
-Nothing is built yet. If you want to help:
+1. Download the latest GhostBSD ISO: https://www.ghostbsd.org/download (currently 26.3.R15.1p6 based on FreeBSD 15.1).
+2. Boot it on an Intel Mac or generic x86 machine.
+3. Install (ZFS recommended) or use live.
+4. Clone this repo and run the Steam setup:
 
-- Fork and start with a FreeBSD base or GhostBSD/helloSystem as the foundation.
-- Document Intel Mac quirks.
-- Follow the FreeBSD Apple Silicon bring-up work.
+   ```sh
+   git clone https://github.com/onechrisjones/grokOS.git
+   cd grokOS
+   sudo sh scripts/install-steam.sh
+   ```
+
+5. Follow the output, then fill out a report using the template in `docs/hardware/TESTING.md`.
+
+See `docs/BASE.md`, `docs/STEAM.md`, `docs/APPSTORE.md`, and `docs/PLAN.md` for more.
 
 ## Philosophy
 
