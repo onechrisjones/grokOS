@@ -4,6 +4,8 @@
 
 We ditched FreeBSD. Linux + Asahi gets us further, faster, on more machines.
 
+**Look**: Dark Michroma/Eurostile + phosphor icons. One visual language everywhere. See [docs/THEME.md](docs/THEME.md).
+
 ## LCD Strategy (Lowest Common Denominator)
 
 One curated desktop experience on top of:
@@ -16,7 +18,7 @@ One curated desktop experience on top of:
 | **M3** | Fedora Asahi Remix or Omarchy/Aurora | Usable, GPU still limited. |
 | **M4 / M5 / MacBook Neo** | Aurora / Omarchy Mac | Experimental. Boot + some features. |
 
-**Steam + Flatpak** work on all of the above.
+**Steam + Flatpak** work on all of the above. **Wayland** is the display server.
 
 ## Get Started Tonight
 
@@ -27,7 +29,8 @@ See **[docs/TONIGHT.md](docs/TONIGHT.md)** for the full path.
 - **x86 / Intel**: Fedora or Omarchy ISO → then `scripts/first-boot.sh`  
   Details: [docs/hardware/OMARCHY.md](docs/hardware/OMARCHY.md)
 
-Full matrix: [docs/LCD.md](docs/LCD.md)
+Full matrix: [docs/LCD.md](docs/LCD.md)  
+Theme: [docs/THEME.md](docs/THEME.md)
 
 ## Goals
 
@@ -35,6 +38,7 @@ Full matrix: [docs/LCD.md](docs/LCD.md)
 2. Steam + Flatpak/Flathub as the App Store layer.
 3. Honest hardware tiers. No pretending Neo is a daily driver yet.
 4. Track and contribute to Asahi / Aurora progress.
+5. One dark phosphor visual language.
 
 ## Philosophy
 
