@@ -1,41 +1,42 @@
-# grokOS Project Plan
+# grokOS Project Plan — Linux LCD Edition
+
+## Direction Change
+
+FreeBSD was the original target. Reality check: Asahi Linux is years ahead on Apple Silicon. We are now mapping the **lowest common denominator** Linux desktop that runs bare metal on the widest set of machines.
 
 ## Phase 0: Foundation (Now)
 
-- [x] Create the repository
-- [x] Choose base: GhostBSD (see `docs/BASE.md`)
-- [ ] Define minimal package set (desktop, networking, ZFS tools, Linuxulator enabled)
-- [x] Hardware testing template (`docs/hardware/TESTING.md`)
+- [x] Pivot to Linux
+- [ ] Document LCD matrix (`docs/LCD.md`)
+- [ ] Choose primary desktop stack (KDE Plasma via Fedora Asahi, or Hyprland via Omarchy)
+- [ ] Steam + Flatpak baseline
 
-## Phase 1: x86 / Intel Mac Image
+## Phase 1: Working LCD
 
-- Bootable live/install ISO for amd64
-- Desktop (XFCE, MATE, or custom)
-- Basic power management, Wi-Fi on known chips
-- Document Intel MacBook install quirks (bootloader, backlight, trackpad, etc.)
-- Steam path documented (`docs/STEAM.md`) — test LSU on GhostBSD base
-- Software center direction documented (`docs/APPSTORE.md`)
+- Curated package list / first-boot script that works on both Fedora and Omarchy
+- Consistent theming and defaults
+- Steam install path (native or Flatpak)
+- Flatpak/Flathub as the App Store equivalent
+- Hardware notes for Intel Macs and old x86
 
-## Phase 2: Polish & Community
+## Phase 2: Apple Silicon Polish
 
-- Automated builds
-- Hardware testing notes
-- Contribution guidelines
-- Working Steam recipe + compatibility list
-- Usable one-click software center
+- Officially recommend Fedora Asahi Remix for M1/M2
+- Track Aurora / Omarchy Mac for M3–M5 + Neo
+- Contribute or document workarounds as features land
+- Keep one kernel story for all Apple Silicon where possible
 
-## Phase 3: Apple Silicon (Long-term / Experimental)
+## Phase 3: Unification
 
-- Track upstream FreeBSD aarch64 Apple Silicon bring-up
-- Contribute patches for framebuffer, USB, power management when possible
-- Do not promise usable support until the kernel actually boots to a desktop
-- MacBook Neo / A18 Pro is even further out
+- Single install experience or clear dual-path docs
+- Automated testing matrix
+- Community hardware reports
 
 ## Non-goals
 
-- Pretending Apple Silicon bare metal works today
-- Virtualization as the primary way to run the OS
+- Pretending MacBook Neo is a daily driver today
+- Rebuilding the kernel from scratch
 - Being a full macOS clone
 - Shipping the real Mac App Store
 
-Let's build the thing that can actually run first.
+Ship the widest LCD that works tonight. Expand as Asahi and Aurora expand.
