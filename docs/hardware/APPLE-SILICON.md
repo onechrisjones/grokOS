@@ -1,61 +1,35 @@
 # Apple Silicon & MacBook Neo
 
-**Status as of 28 November 2026: Not usable as a FreeBSD desktop. Closest bare-metal option is Asahi Linux (not FreeBSD).**
+**Status as of 28 November 2026: Linux path is the way. FreeBSD is not.**
 
-## FreeBSD on Apple Silicon
+## Recommended Path
 
-Experimental only.
+| Generation | Base | Status |
+|------------|------|--------|
+| **M1 / M2** | Fedora Asahi Remix | Daily-driver quality. Install from macOS with `curl https://alx.sh \| sh` |
+| **M3** | Fedora Asahi Remix or Omarchy/Aurora | Usable desktop, GPU still limited |
+| **M4 / M5 / MacBook Neo** | Aurora / Omarchy Mac | Experimental. Boot + select features (community claims Wi-Fi, etc. on Neo) |
 
-- Root shells reported on some M-series (including an M6 Mac mini write-up with 12-core SMP, NVMe, Ethernet).
-- No usable framebuffer / console on most hardware.
-- USB incomplete or disabled.
-- No Wi-Fi, trackpad, GPU, power management, or battery support that is ready for desktop use.
-- No practical installer.
-- MacBook Neo (A18 Pro) has no meaningful FreeBSD bare-metal progress documented.
+## Fedora Asahi Remix (flagship)
 
-You cannot install a FreeBSD desktop on a MacBook Neo or M-series Mac today.
+- Official collaboration with the Asahi project
+- KDE Plasma (and GNOME option)
+- Mature on M1/M2
+- Initial support for M3
+- Installs by shrinking the macOS partition from Terminal
 
-## Asahi Linux (the actual closest thing to bare metal)
+## Aurora / Omarchy Mac (aggressive track)
 
-Asahi is a Linux project. It is years ahead of FreeBSD on Apple Silicon.
+- Arch-based, Hyprland desktop
+- Claims one kernel for M1–M3 + Neo
+- Native installer for supported machines
+- Faster movement on newer chips; more experimental
+- Omacom is funding Aurora work
 
-### MacBook Neo (A18 Pro) — official Asahi feature matrix
+## MacBook Neo (A18 Pro)
 
-| Feature              | Status                          |
-|----------------------|---------------------------------|
-| Installer            | no                              |
-| Device tree          | linux-asahi (7.4)               |
-| Main display         | Boot framebuffer only           |
-| Keyboard             | works                           |
-| Touchpad             | TBA                             |
-| Brightness           | TBA                             |
-| Battery info         | TBA                             |
-| Wi-Fi                | TBA                             |
-| Bluetooth            | TBA                             |
-| Speakers / mic / jack| TBA                             |
-| GPU                  | TBA                             |
-| Touch ID             | TBA                             |
-
-Early patches were limited to a single CPU core (WFI/WFIT). Community efforts (Aurora / Omarchy Mac kernels built on Asahi) claim faster progress including some Wi-Fi on Neo, but the experience is still experimental and incomplete. Not a daily driver.
-
-### Broader Apple Silicon
-
-- **M1 / M2**: Mature enough for real desktop use under Asahi (Wi-Fi, trackpad, speakers, GPU via HoneyKrisp, etc.). Fedora Asahi Remix and similar are practical.
-- **M3**: Generally available, GPU acceleration still limited.
-- **M4 / M5 / Neo**: Early device trees + boot framebuffer. Usable desktop is still months away at best.
-
-## Ranking of “closest to bare metal” today
-
-1. Asahi Linux on M1/M2 — the only practical non-macOS bare-metal desktop experience.
-2. Asahi / Aurora / Omarchy on M3 — closer, GPU still weak.
-3. Anything on MacBook Neo or M4/M5 — boot-level only.
-4. FreeBSD anywhere on Apple Silicon — root shell experiments.
-5. Virtualization (QEMU/HVF under macOS) — what actually runs FreeBSD or Linux today on Neo/M-series. Not bare metal.
+Still early. Official Asahi has device trees and boot framebuffer. Community Aurora builds claim additional features. Not a daily driver yet. Track Omarchy Mac for the fastest progress.
 
 ## What this means for grokOS
 
-Apple Silicon (especially the MacBook Neo) stays experimental. We track FreeBSD aarch64 Apple platform work and Asahi progress. We do not promise a FreeBSD desktop on these machines until the kernel actually delivers one.
-
-The machines that can run a FreeBSD desktop bare metal tonight remain the Intel ones (old MacBooks, beige boxes, 2013 trashcan Mac Pro).
-
-See also: `docs/PLAN.md` Phase 3.
+Apple Silicon is now on the Linux LCD path. M1/M2 can run a real desktop tonight via Fedora Asahi Remix. Newer chips are experimental but moving. See `docs/LCD.md` for the full matrix.
