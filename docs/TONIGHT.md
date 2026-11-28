@@ -1,48 +1,41 @@
 # Run grokOS Tonight
 
-Right now, **grokOS = latest GhostBSD** on supported hardware. Download, make a USB, boot, install. That's it for tonight.
+**grokOS is now a curated Linux desktop on top of Fedora Asahi Remix (Apple Silicon) or Fedora/Omarchy (x86).**
 
-**Current base**: GhostBSD 26.3.R15.1p6 (FreeBSD 15.1)
+## What works tonight
 
-## What works tonight (bare metal)
+| Hardware | Path | Guide |
+|----------|------|-------|
+| Old x86 / beige box | Fedora or Omarchy | [OMARCHY.md](hardware/OMARCHY.md) or Fedora Workstation ISO |
+| Intel MacBook | Fedora or Omarchy | [OMARCHY.md](hardware/OMARCHY.md) |
+| M1 / M2 | **Fedora Asahi Remix** | [FEDORA-ASAHI.md](hardware/FEDORA-ASAHI.md) |
+| M3 / Neo (experimental) | Omarchy Mac / Aurora | [OMARCHY.md](hardware/OMARCHY.md) |
 
-| Hardware | Status | Guide |
-|----------|--------|-------|
-| Old Intel MacBooks (2010s) | Excellent | [INTEL-MAC.md](hardware/INTEL-MAC.md) |
-| Old beige-box / generic x86 PCs | Excellent | [OLD-X86.md](hardware/OLD-X86.md) |
-| MacBook Neo (A18 Pro) / Apple Silicon | Not ready | [APPLE-SILICON.md](hardware/APPLE-SILICON.md) |
+## Quick Start
 
-## Quick Start (any supported machine)
+### M1 / M2 (recommended Apple Silicon path)
+1. On macOS open Terminal and run:
+   ```sh
+   curl https://alx.sh | sh
+   ```
+2. Follow the installer, reboot, finish setup.
+3. Run the first-boot script (see below).
 
-1. Download the ISO (MATE recommended for most people):
-   - MATE: https://download.ghostbsd.org/releases/amd64/26.3.R15.1p6/GhostBSD-26.3.R15.1p6.iso
-   - XFCE (lighter): https://download.ghostbsd.org/releases/amd64/26.3.R15.1p6/GhostBSD-26.3.R15.1p6-XFCE.iso
-   - Checksum (MATE): `2d1b46e7d0d9339ef04d2ee386783a2431f43eecb873b8f11b7109a43c577f7f`
+### x86 / Intel Mac
+1. Download Fedora Workstation or Omarchy ISO.
+2. Write to USB, boot, install.
+3. Run the first-boot script.
 
-2. Make a bootable USB (8GB+ stick).
-   - **Windows**: Rufus → select ISO → start (DD mode if asked).
-   - **macOS**:
-     ```sh
-     diskutil list   # find your USB (e.g. /dev/disk2)
-     sudo dd if=GhostBSD-26.3.R15.1p6.iso of=/dev/rdisk2 bs=1m
-     ```
-   - **Linux**:
-     ```sh
-     sudo dd if=GhostBSD-26.3.R15.1p6.iso of=/dev/sdX bs=4M status=progress; sync
-     ```
-
-3. Boot the USB (hold Option/Alt on Intel Macs, or set USB first in BIOS on PCs).
-4. Install (ZFS + encryption recommended) or just use the live desktop.
-5. After install: clone this repo and optionally run the Steam script.
-
+### After any install
 ```sh
 git clone https://github.com/onechrisjones/grokOS.git
 cd grokOS
-sudo sh scripts/install-steam.sh
+sh scripts/first-boot.sh
 ```
 
-## After it boots
+This enables Flatpak + Flathub and installs Steam.
 
-Fill out a test report: copy `docs/hardware/TESTING.md` and post results (or open an issue).
+## Full matrix
+See [LCD.md](LCD.md) and the hardware guides under `docs/hardware/`.
 
-That's the path that gets a working FreeBSD desktop on your machine **tonight**.
+That's the path that gets a working desktop on the widest set of machines **tonight**.
