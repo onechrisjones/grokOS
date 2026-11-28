@@ -3,7 +3,27 @@
 Steam does not have a native FreeBSD client. The practical path on FreeBSD (and therefore GhostBSD-based grokOS) is the Linuxulator + **linuxulator-steam-utils** (LSU).
 
 **Source:** https://github.com/shkhln/linuxulator-steam-utils  
+**FreeBSD port:** `games/linux-steam-utils` (actively updated; packages available for FreeBSD 15 as of late 2026)  
 **Note:** Upstream targets stock FreeBSD 14+, not GhostBSD. Expect friction on GhostBSD; test and document.
+
+## Quick start (recommended)
+
+On a running GhostBSD or FreeBSD 15 amd64 system, as root:
+
+```sh
+# From a clone of this repo, or download the script
+sh scripts/install-steam.sh
+```
+
+Then:
+
+```sh
+su - steamuser
+steam-install   # or /opt/steam-utils/bin/lsu-bootstrap if using git path
+steam
+```
+
+The script prefers `pkg install linux-steam-utils` when the package is available, falling back to a git build.
 
 ## Limitations (upstream)
 
@@ -13,7 +33,7 @@ Steam does not have a native FreeBSD client. The practical path on FreeBSD (and 
 4. Steam's own container runtime (pressure-vessel) doesn't work.
 5. NVIDIA GPU highly recommended for best results.
 
-## Concrete setup (tested path from upstream, Nov 2026)
+## Manual setup (if the script fails)
 
 ### 1. Enable Linuxulator and required sysctls / modules
 
@@ -23,7 +43,7 @@ sysrc linux_enable="YES"
 sysrc kld_list+="nullfs linux linux64"
 service linux start   # or reboot
 
-# Persistent sysctls (add to /etc/sysctl.conf)
+# Persistent sysctls
 sysctl security.bsd.unprivileged_chroot=1
 sysctl vfs.usermount=1
 sysctl compat.linux.use_real_ifnames=1
@@ -33,50 +53,54 @@ echo 'vfs.usermount=1' >> /etc/sysctl.conf
 echo 'compat.linux.use_real_ifnames=1' >> /etc/sysctl.conf
 ```
 
-Also ensure the usual Linuxulator mounts (linprocfs, linsysfs, etc.) are present. GhostBSD/FreeBSD often handles the base ones; verify `/compat/linux` exists after `linux_enable`.
+Verify `/compat/linux` exists after enabling linux.
 
-### 2. Install LSU from upstream (preferred over possibly-stale port)
+### 2. Install LSU
+
+Prefer the package:
 
 ```sh
-# As root
-pkg install git ca_root_nss ruby  # plus any make dependencies later
+pkg install linux-steam-utils
+```
 
+Or from upstream git:
+
+```sh
+pkg install git ca_root_nss ruby
 cd /tmp
 git clone https://github.com/shkhln/linuxulator-steam-utils.git
 cd linuxulator-steam-utils
-sudo make dependencies   # installs linux-rl9-* etc. from packages
+make dependencies
 make
-sudo make install         # installs to /opt/steam-utils
+make install   # installs to /opt/steam-utils
 ```
 
 ### 3. Create dedicated Steam user (recommended)
 
 ```sh
-pw useradd steamuser -m -s /bin/sh -G video  # adjust groups as needed (no wheel)
+pw useradd steamuser -m -s /bin/sh -G video
 ```
 
 ### 4. Bootstrap and launch
 
 ```sh
 su - steamuser
-/opt/steam-utils/bin/lsu-bootstrap
-/opt/steam-utils/bin/steam
+lsu-bootstrap   # or steam-install
+steam
 ```
-
-Log in. The client should appear.
 
 ### 5. Native FreeBSD Wine / Proton hybrid (recommended for Windows games)
 
 ```sh
 # As root
 pkg install wine-proton libc6-shim python3
-# On FreeBSD 14:
+# FreeBSD 14:
 /usr/local/wine-proton/bin/pkg32.sh install wine-proton mesa-dri
-# FreeBSD 15+: see upstream note about i386 or PROTON_USE_WOW64=1 + patch
+# FreeBSD 15+: see upstream notes on i386 build or PROTON_USE_WOW64=1 + patch
 ```
 
 In Steam:
-- Install a matching Proton version (major.minor must match the wine-proton port).
+- Install a matching Proton version.
 - For a game: right-click → Properties → Compatibility → select **"FreeBSD Wine (emulators/wine-proton)"**.
 
 This hybrid is preferred over pure Linux Proton under Linuxulator for better WoW64 and 3D on Intel/AMD.
@@ -84,10 +108,10 @@ This hybrid is preferred over pure Linux Proton under Linuxulator for better WoW
 ## grokOS goals
 
 - Pre-seed the sysctls, modules, and packages in a future image.
-- Provide a one-click or scripted installer that wraps the above.
+- The `scripts/install-steam.sh` is the current one-shot wrapper.
 - Track working games in `docs/hardware/` and a compatibility list.
 - Document GhostBSD-specific gotchas as they appear.
 
-This is not "Steam just works out of the box." It is the current best path that people actually use. Test it, then we tighten it.
+This is not "Steam just works out of the box." It is the current best path that people actually use. Test it on GhostBSD 26.3 (FreeBSD 15.1), then we tighten it.
 
-Next: run this on a real GhostBSD install (Intel Mac or generic x86) and record results.
+Next: run the script on a real GhostBSD install (Intel Mac or generic x86) and record results in `docs/hardware/TESTING.md`.
