@@ -24,4 +24,9 @@ Native X11 is unsupported and broken on Apple Silicon. Fedora Asahi Remix is 100
 - **Gaming**: Steam (native or Flatpak) + Proton
 - **First-boot**: `scripts/first-boot.sh` (Steam + Flatpak)
 
+## Optional Extra Layer
+
+**macOS virtualization** for real App Store apps.  
+Clearly separate from the bare-metal host. See [MACOS-LAYER.md](MACOS-LAYER.md).
+
 This is the future LCD. Everything else is expansion on top of it.
