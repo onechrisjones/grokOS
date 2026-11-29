@@ -60,19 +60,20 @@ When the bar is high the UI suggests switching to free cloud or Grok Bot.
 
 ## Everyday System Settings
 
-The agent can handle the same category of controls a person finds in macOS System Settings:
+See **`docs/SYSTEM-CONTROLS.md`** for the full controllable surface.
 
-- WiFi / Bluetooth on or off, connect to a network
-- Mirror or extend a display, change resolution or brightness
-- Print a document, list or set printers
-- Volume, mute, switch audio output
-- Battery / power profile
-- Keyboard layout, mouse/trackpad
-- Timezone
-- Launch or close applications
-- Change theme or wallpaper
+The agent is expected to handle the same category of controls a person finds in macOS System Settings or a Linux control panel:
 
-All of these are reachable through the tool surface (network, display, print, audio, power, shell, appctl, desktop). The agent is expected to do them, not describe how.
+- Connectivity (WiFi, Bluetooth, networks)
+- Display (mirror, resolution, brightness, night light, screenshot)
+- Audio (volume, mute, output device)
+- Power & session (battery, lock, logout, suspend, empty trash)
+- Input (keyboard layout, touchpad)
+- Appearance (wallpaper, theme)
+- Storage & maintenance (disk usage, eject, updates, logs)
+- Apps & desktop (launch, close, workspaces, timezone)
+
+It should do the action, not describe how.
 
 ## Install
 
