@@ -11,8 +11,8 @@ We are not building a kernel. We are merging existing pieces into something that
 
 ## Next scaffolding (bigger pieces)
 
-1. **Meta-package / package list** that pulls the overlays and branding
-2. **Plymouth theme** (or simple boot splash) for the phosphor look
+1. **Meta-package / package list** that pulls the overlays and branding (`overlays/packages.txt`)
+2. **Plymouth theme** (or simple boot splash) for the phosphor look (`overlays/plymouth/`)
 3. **Desktop config packages** (Plasma color scheme + Hyprland config snippet)
 4. **Custom ISO notes** — how to rebuild Fedora Asahi or Omarchy with the overlays baked in
 5. **Installer hooks** so the first boot already looks like grokOS
@@ -31,4 +31,6 @@ The custom IP is the curation, branding, defaults, and optional layers on top.
 - Foundation docs: done
 - First-boot script: exists
 - Branding + overlays directories: scaffolded
+- KDE color scheme + Hyprland snippet: added
+- Plymouth scaffold + package list: added
 - Real theme packages / ISO: next
