@@ -120,9 +120,11 @@ fi
 # --- appctl ---
 echo
 echo "[2/4] appctl (Flatpak app manager)"
-cat > "${GROKOS_BIN}/appctl" << 'EOF'
+if [[ -f "${SCRIPT_DIR}/../bin/appctl" ]]; then
+  cp "${SCRIPT_DIR}/../bin/appctl" "${GROKOS_BIN}/appctl"
+else
+  cat > "${GROKOS_BIN}/appctl" << 'EOF'
 #!/usr/bin/env bash
-# grokOS appctl — Flatpak primary
 set -euo pipefail
 cmd="${1:-}"
 shift || true
@@ -132,11 +134,28 @@ case "$cmd" in
   remove|uninstall) flatpak uninstall -y "$@" ;;
   list)     flatpak list "$@" ;;
   update)   flatpak update -y "$@" ;;
-  *) echo "Usage: appctl {search|install|remove|list|update} [args]"; exit 1 ;;
+  info)     flatpak info "$@" ;;
+  run)      flatpak run "$@" ;;
+  *) echo "Usage: appctl {search|install|remove|list|update|info|run} [args]"; exit 1 ;;
 esac
 EOF
+fi
 chmod +x "${GROKOS_BIN}/appctl"
 echo "[+] appctl → ~/.local/bin/appctl"
+
+# --- System Agent tools ---
+echo
+echo "[+] Installing sysagent and grokchat"
+if [[ -f "${SCRIPT_DIR}/../bin/sysagent" ]]; then
+  cp "${SCRIPT_DIR}/../bin/sysagent" "${GROKOS_BIN}/sysagent"
+  chmod +x "${GROKOS_BIN}/sysagent"
+  echo "[+] sysagent → ~/.local/bin/sysagent"
+fi
+if [[ -f "${SCRIPT_DIR}/../bin/grokchat" ]]; then
+  cp "${SCRIPT_DIR}/../bin/grokchat" "${GROKOS_BIN}/grokchat"
+  chmod +x "${GROKOS_BIN}/grokchat"
+  echo "[+] grokchat → ~/.local/bin/grokchat"
+fi
 
 # --- System Agent ---
 echo
@@ -162,18 +181,19 @@ echo "  grokOS layer ready"
 echo "=========================================="
 echo
 echo "Start the agent:"
+echo "  sysagent"
 echo "  grok-agent launch"
 echo
 echo "Or use the desktop entry: System Agent"
 echo
 echo "App management:"
 echo "  appctl search firefox"
-echo "  # or just ask the chatbot"
+echo "  # or just ask the agent"
 echo
 if [[ $IS_VM -eq 1 ]]; then
   echo "Note: Running in a VM ($VIRT)."
   echo "Local models will be slower. Free cloud or Grok Bot is recommended."
 fi
 echo
-echo "The chatbot is a primary way to operate the machine."
-echo "Docs: docs/INSTALL.md  docs/SYSTEM-AGENT.md"
+echo "The System Agent is a primary way to operate the machine."
+echo "Docs: docs/INSTALL.md  docs/SYSTEM-AGENT.md  docs/SYSTEM-CONTROLS.md"
