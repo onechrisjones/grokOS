@@ -80,14 +80,14 @@ The System Agent is expected to control the same everyday settings a person woul
 
 ## Capacity and fallback
 
-Both `grok-build` (terminal) and `grokchat` show a live capacity bar. When the local model (e.g. Phi-4-mini) is near its limit, the UI suggests switching to free cloud or the official Grok Bot in the same slot.
+Both `sysagent` (terminal) and `grokchat` show a live capacity bar. When the local model (e.g. Phi-4-mini) is near its limit, the UI suggests switching to free cloud or the official Grok Bot in the same slot.
 
 ## Interfaces
 
 ```bash
-grok-build          # terminal interface for the System Agent
-grokchat            # lighter chat client
-grok-agent launch   # launch the active slot (OpenClaw / grokchat / Grok Bot)
+sysagent           # terminal interface for the System Agent
+grokchat           # lighter chat client
+grok-agent launch  # launch the active slot (OpenClaw / grokchat / Grok Bot)
 ```
 
 All three share the same tool surface and the same System Agent slot.
