@@ -1,16 +1,10 @@
-# grokOS Branding
+# Branding
 
-Custom visual identity for the LCD.
+**No brand.**
 
-## Direction
-- Dark background
-- Phosphor green or pure monochrome
-- Michroma / Eurostile geometric sans
-- Early terminal / classic system aesthetic
+- Solid black wallpaper only
+- No wordmarks, no logos, no icons that identify the system
+- Dark mode
+- Quiet desktop
 
-## Contents
-- Wordmarks and icons (generated or vector)
-- Boot splash concepts
-- Desktop theme references
-
-Low-hanging fruit: these assets get applied via first-boot, Plymouth, or desktop settings.
+Anything previously generated in a phosphor style is optional and not applied by default.
