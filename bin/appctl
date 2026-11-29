@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# grokOS appctl — Flatpak primary app manager
+# Used by the System Agent and by humans.
+set -euo pipefail
+
+cmd="${1:-}"
+shift || true
+
+usage() {
+  cat <<EOF
+appctl — grokOS app manager (Flatpak primary)
+
+Usage:
+  appctl search <query>          Search Flathub
+  appctl install <app>           Install from Flathub
+  appctl remove <app>            Uninstall
+  appctl list                    List installed
+  appctl update                  Update all
+  appctl info <app>              Show details
+  appctl run <app>               Launch
+
+Examples:
+  appctl search firefox
+  appctl install org.mozilla.firefox
+  appctl list
+EOF
+  exit 1
+}
+
+case "$cmd" in
+  search)
+    [[ $# -ge 1 ]] || usage
+    flatpak search "$@"
+    ;;
+  install)
+    [[ $# -ge 1 ]] || usage
+    flatpak install -y flathub "$@"
+    ;;
+  remove|uninstall)
+    [[ $# -ge 1 ]] || usage
+    flatpak uninstall -y "$@"
+    ;;
+  list)
+    flatpak list "$@"
+    ;;
+  update)
+    flatpak update -y "$@"
+    ;;
+  info)
+    [[ $# -ge 1 ]] || usage
+    flatpak info "$@"
+    ;;
+  run)
+    [[ $# -ge 1 ]] || usage
+    flatpak run "$@"
+    ;;
+  "")
+    usage
+    ;;
+  *)
+    echo "Unknown command: $cmd"
+    usage
+    ;;
+esac

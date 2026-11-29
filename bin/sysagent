@@ -1,18 +1,30 @@
 #!/usr/bin/env python3
 """
 sysagent — terminal interface for the grokOS System Agent.
-Clean, status-aware TUI. Same agent, same tools, capacity visible.
+Capacity bar + real tool implementations for everyday System Settings.
 """
-import json, subprocess, urllib.request, time, sys
+import json, subprocess, urllib.request, time, sys, os
 from pathlib import Path
 
 CONFIG = Path.home() / ".config/grokos/system-agent.conf"
 SYSTEM = """You are the grokOS system agent.
 You control the machine. Use tools. Do not describe — act.
 
-Tools: appctl, shell, file, status, desktop, network, display, print, audio, power, input, time.
-Everyday System Settings (WiFi, Bluetooth, display mirror, print, volume, power, keyboard, timezone) are expected to work.
-Be concise. Confirm what you did.
+Tools available:
+- appctl: search/install/remove/list/update apps (Flatpak)
+- shell: run any shell command
+- file: read/write/list files
+- status: memory, disk, uptime
+- network: wifi-on, wifi-off, bt-on, bt-off, status, list
+- display: list, brightness, screenshot
+- print: list, print
+- audio: volume, mute, status
+- power: status, lock, suspend
+- storage: usage, mounts
+- updates: check, flatpak
+- appearance: wallpaper
+
+Everyday System Settings are expected to work. Be concise. Confirm what you did.
 """
 
 def load_config():
@@ -48,10 +60,12 @@ def call_llm(messages, base, key, model):
             {"type": "function", "function": {"name": "file", "description": "File ops", "parameters": {"type": "object", "properties": {"op": {"type": "string"}, "path": {"type": "string"}, "content": {"type": "string"}}}}},
             {"type": "function", "function": {"name": "status", "description": "System status", "parameters": {"type": "object", "properties": {}}}},
             {"type": "function", "function": {"name": "network", "description": "WiFi/Bluetooth", "parameters": {"type": "object", "properties": {"action": {"type": "string"}}}}},
-            {"type": "function", "function": {"name": "display", "description": "Display", "parameters": {"type": "object", "properties": {"action": {"type": "string"}}}}},
+            {"type": "function", "function": {"name": "display", "description": "Display", "parameters": {"type": "object", "properties": {"action": {"type": "string"}, "value": {"type": "string"}}}}},
             {"type": "function", "function": {"name": "print", "description": "Print", "parameters": {"type": "object", "properties": {"action": {"type": "string"}, "file": {"type": "string"}}}}},
             {"type": "function", "function": {"name": "audio", "description": "Audio", "parameters": {"type": "object", "properties": {"action": {"type": "string"}, "value": {"type": "string"}}}}},
-            {"type": "function", "function": {"name": "power", "description": "Power", "parameters": {"type": "object", "properties": {"action": {"type": "string"}}}}},
+            {"type": "function", "function": {"name": "power", "description": "Power/session", "parameters": {"type": "object", "properties": {"action": {"type": "string"}}}}},
+            {"type": "function", "function": {"name": "storage", "description": "Storage", "parameters": {"type": "object", "properties": {"action": {"type": "string"}}}}},
+            {"type": "function", "function": {"name": "updates", "description": "Updates", "parameters": {"type": "object", "properties": {"action": {"type": "string"}}}}},
         ],
         "tool_choice": "auto",
     }
@@ -65,11 +79,14 @@ def call_llm(messages, base, key, model):
         result = json.load(resp)
     return result, int((time.time() - t0) * 1000)
 
+def run(cmd):
+    return subprocess.getoutput(cmd)
+
 def run_tool(name, args):
     if name == "appctl":
-        return subprocess.getoutput(f"appctl {args.get('args','')}")
+        return run(f"appctl {args.get('args','')}")
     if name == "shell":
-        return subprocess.getoutput(args.get("cmd", ""))
+        return run(args.get("cmd", ""))
     if name == "file":
         op, path = args.get("op"), args.get("path")
         if op == "read":
@@ -78,37 +95,55 @@ def run_tool(name, args):
             Path(path).write_text(args.get("content",""))
             return "written"
         if op == "list":
-            return subprocess.getoutput(f"ls -la {path}")
+            return run(f"ls -la {path}")
     if name == "status":
-        return subprocess.getoutput("free -h; df -h /; uptime")
+        return run("free -h; echo '---'; df -h /; echo '---'; uptime")
     if name == "network":
         a = args.get("action", "")
-        if a == "wifi-on": return subprocess.getoutput("nmcli radio wifi on")
-        if a == "wifi-off": return subprocess.getoutput("nmcli radio wifi off")
-        if a == "bt-on": return subprocess.getoutput("bluetoothctl power on")
-        if a == "bt-off": return subprocess.getoutput("bluetoothctl power off")
-        return subprocess.getoutput("nmcli device status; bluetoothctl show")
+        if a == "wifi-on": return run("nmcli radio wifi on")
+        if a == "wifi-off": return run("nmcli radio wifi off")
+        if a == "bt-on": return run("bluetoothctl power on")
+        if a == "bt-off": return run("bluetoothctl power off")
+        if a == "list": return run("nmcli device wifi list")
+        return run("nmcli device status; echo '---'; bluetoothctl show")
     if name == "display":
-        if args.get("action") == "list":
-            return subprocess.getoutput("hyprctl monitors")
-        return subprocess.getoutput("hyprctl monitors")
+        a = args.get("action", "")
+        if a == "list": return run("hyprctl monitors || wlr-randr")
+        if a == "brightness" and args.get("value"):
+            return run(f"brightnessctl set {args['value']}")
+        if a == "screenshot":
+            return run("grim ~/Pictures/screenshot-$(date +%s).png && echo screenshot saved")
+        return run("hyprctl monitors || wlr-randr")
     if name == "print":
-        if args.get("action") == "list":
-            return subprocess.getoutput("lpstat -p -d")
-        if args.get("file"):
-            return subprocess.getoutput(f"lp {args['file']}")
-        return subprocess.getoutput("lpstat -p")
+        if args.get("action") == "list": return run("lpstat -p -d")
+        if args.get("file"): return run(f"lp {args['file']}")
+        return run("lpstat -p")
     if name == "audio":
         a = args.get("action", "")
         if a == "volume":
-            return subprocess.getoutput(f"wpctl set-volume @DEFAULT_AUDIO_SINK@ {args.get('value','50%')}")
+            return run(f"wpctl set-volume @DEFAULT_AUDIO_SINK@ {args.get('value','50%')}")
         if a == "mute":
-            return subprocess.getoutput("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle")
-        return subprocess.getoutput("wpctl status")
+            return run("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle")
+        return run("wpctl status")
     if name == "power":
-        if args.get("action") == "status":
-            return subprocess.getoutput("upower -i $(upower -e | grep BAT) 2>/dev/null || echo 'no battery'")
-        return subprocess.getoutput("cat /sys/class/power_supply/BAT*/status 2>/dev/null || echo 'AC'")
+        a = args.get("action", "")
+        if a == "status":
+            return run("upower -i $(upower -e | grep BAT) 2>/dev/null || echo 'AC power'")
+        if a == "lock":
+            return run("loginctl lock-session")
+        if a == "suspend":
+            return run("systemctl suspend")
+        return run("cat /sys/class/power_supply/BAT*/status 2>/dev/null || echo AC")
+    if name == "storage":
+        a = args.get("action", "")
+        if a == "usage": return run("df -h")
+        if a == "mounts": return run("lsblk -f")
+        return run("df -h; echo '---'; lsblk")
+    if name == "updates":
+        a = args.get("action", "")
+        if a == "check": return run("flatpak update --assumeyes --dry-run 2>&1 | head -20")
+        if a == "flatpak": return run("flatpak update -y")
+        return run("flatpak update --assumeyes --dry-run 2>&1 | head -10")
     return "unknown tool"
 
 def main():
@@ -124,7 +159,7 @@ def main():
 
     messages = [{"role": "system", "content": SYSTEM}]
     print("\n" + status_bar(messages, model, backend))
-    print(" grokOS System Agent terminal interface")
+    print(" grokOS System Agent")
     print(" Type a request or 'exit'\n")
 
     while True:
@@ -153,9 +188,10 @@ def main():
             print(choice.get("content") or "")
             if estimate_tokens(messages) > 4800:
                 print("\n[near limit] Switch to cloud or Grok Bot for longer tasks.")
+                print("  grok-agent use cloud")
         except Exception as e:
             print(f"[error] {e}")
-            print("Tip: grok-agent use cloud")
+            print("Tip: grok-agent use cloud   or   grok-agent use grokbot")
 
 if __name__ == "__main__":
     main()
