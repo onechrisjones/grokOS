@@ -24,9 +24,35 @@ It is built on **OpenClaw** (the open-source local-first agent runtime) with a c
 - Dedicated config: `~/.config/grokos/system-agent.conf`
 - Desktop entry / launcher that always opens the active agent
 - Hardware-aware installer that sets the best default
-- Shared tool surface (`appctl`, shell, files, status, desktop) so any agent in the slot can drive the OS
+- Shared tool surface (`appctl`, shell, files, status, desktop, network, display, print) so any agent in the slot can drive the OS
 - grokOS-aware OpenClaw skill installed automatically (`~/.openclaw/workspace/skills/grokos.md`)
 - Voice bot and `grokchat` can share the same backend
+
+## Capacity indicators
+
+The agent UI (`grokchat`) shows a live status line:
+
+```
+[local] phi4-mini  ctx ████░░░░░░ 40%  READY  1200ms
+```
+
+- Context fill percentage (relative to a small-model budget)
+- Backend (local / cloud / Grok Bot)
+- State: READY / BUSY / NEAR LIMIT
+- Latency of the last call
+
+When the bar is high the UI suggests switching to free cloud or Grok Bot. This makes the limits of a Phi-4-mini (or any small local model) visible instead of silent.
+
+## Everyday system control
+
+The agent can:
+
+- Turn WiFi or Bluetooth on/off
+- Mirror or extend displays
+- Print files
+- Launch apps, change settings, run shell commands
+
+All of these are reachable through the tool surface (network, display, print, shell, appctl, desktop).
 
 ## Install
 
