@@ -1,43 +1,46 @@
 # grokOS
 
-**Curated bare-metal Linux desktop.** Solid dark. Minimal branding. Wayland. Steam + Flatpak.
+Chatbot-first Linux LCD.  
+Solid dark. No branding. Wayland. Agent integral.
 
-## Install
+## Quick start
 
-**[docs/INSTALL.md](docs/INSTALL.md)** — simple path + every major caveat.
-
-```sh
-# Base first (Asahi for M1/M2, Fedora/Omarchy for x86)
-# Then:
-curl -fsSL https://raw.githubusercontent.com/onechrisjones/grokOS/main/scripts/install.sh | sh
+```bash
+git clone https://github.com/onechrisjones/grokOS.git
+cd grokOS
+bash scripts/install.sh
 ```
 
-## App Manager
+The script detects your environment and guides you.
 
-CLI + UI. Huge Flathub library. Optional Play Store / App Store layers.
+### Paths
 
-```sh
-appctl search krita
-appctl install org.kde.krita
-appctl ui
+- **Native Apple Silicon** → Fedora Asahi Remix (`curl https://alx.sh | sh` from macOS), then this script.
+- **x86 / Omarchy** → Install Omarchy first, then this script.
+- **VM (Parallels / VMware)** → Install Omarchy or Fedora in the VM, then this script. Cloud agent recommended.
+
+## What you get
+
+- System Agent slot (OpenClaw-based)
+  - Local LLM first
+  - Free cloud fallback
+  - Official Grok Bot or other AI app can take the slot
+- `appctl` for Flatpak app management
+- Dark theme scaffold
+- Optional offline voice bot
+
+## After install
+
+```bash
+grok-agent launch
 ```
 
-See [docs/APP-MANAGER.md](docs/APP-MANAGER.md).
-
-## Hardware
-
-| Machine | Ready? |
-|---------|--------|
-| x86 / Intel Mac | Yes |
-| M1 / M2 | Daily driver |
-| M3 | Usable |
-| Neo / M4 / M5 | Experimental |
+The chatbot is a primary way to operate the machine.
 
 ## Docs
 
-- [INSTALL](docs/INSTALL.md) — click-through + caveats
-- [APP-MANAGER](docs/APP-MANAGER.md) — CLI + stores
-- [LCD](docs/LCD.md) — full matrix
-- [STATUS](docs/STATUS.md) — current state
-
-Bare metal. Dark. Honest about what works.
+- [Install](docs/INSTALL.md)
+- [System Agent](docs/SYSTEM-AGENT.md)
+- [Agent core](docs/AGENT.md)
+- [Grok Bot seamless](docs/GROKBOT-SEAMLESS.md)
+- [Voice bot](docs/VOICE-BOT.md)

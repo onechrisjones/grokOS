@@ -1,55 +1,64 @@
-# Simple Install Path
+# grokOS Install
 
-Goal: as close to click-through as the hardware allows. Solid dark desktop. Minimal branding. Caveats listed.
+Normie-friendly. Three clear paths.
 
-## 1. Pick your machine
+## 1. Native Apple Silicon (MacBook / iMac / Studio)
 
-| Machine | Installer | Caveats |
-|---------|-----------|---------|
-| M1 / M2 | `curl https://alx.sh \| sh` on macOS | Needs internet. Dual-boot with macOS is normal. Wi-Fi usually works. |
-| x86 / Intel Mac | Fedora Workstation or Omarchy ISO to USB | Intel Macs may need specific boot options. Old beige boxes are fine. |
-| M3 / Neo | Omarchy Mac / Aurora | Experimental. Expect missing features (GPU, Wi-Fi, etc.). |
+From **macOS Terminal**:
 
-## 2. Install the base
-
-Follow the installer. Reboot into the new system.
-
-## 3. One command after login
-
-```sh
-curl -fsSL https://raw.githubusercontent.com/onechrisjones/grokOS/main/scripts/install.sh | sh
+```bash
+curl https://alx.sh | sh
 ```
 
-Or clone and run:
-```sh
+This installs **Fedora Asahi Remix** (KDE Plasma, Wayland-only).  
+Reboot into Linux, then:
+
+```bash
 git clone https://github.com/onechrisjones/grokOS.git
 cd grokOS
-sh scripts/install.sh
+bash scripts/install.sh
 ```
 
-This runs first-boot + overlays and sets dark defaults.
+## 2. Omarchy (x86 bare metal or recommended for VMs)
 
-## 4. What you get
+Download the ISO from https://omarchy.org and install.  
+Or on a fresh Arch install:
 
-- Flatpak + Flathub
-- Steam
-- Dark mode preference
-- Solid dark wallpaper direction (set manually if the script cannot)
-- System still identifies as the base distro unless you apply the optional os-release override
+```bash
+wget -qO- https://omarchy.org/install | bash
+```
 
-## Caveats (almost everything)
+Then clone and run the grokOS script above.
 
-- **No single ISO yet** — you install the base first, then the script.
-- **Apple Silicon** requires the Asahi or Aurora installer. There is no pure click-through from a USB on all models.
-- **Neo / M4 / M5** is experimental. Do not expect a full desktop.
-- **Intel Macs** can have backlight, keyboard, or Wi-Fi quirks depending on year.
-- **Steam** on Apple Silicon uses FEX/Proton translation. Some games work, some do not.
-- **Optional store layers** (macOS/Android/Windows) are extra VMs or containers, not part of the main install.
-- **Wallpaper** — pure black is recommended. Script sets dark theme; set the solid black image yourself if needed.
-- **No branding forced** — overlays that rename the OS are optional.
+## 3. Virtual machine (Parallels, VMware, UTM, etc.)
+
+- Create a Linux VM (Omarchy or Fedora recommended).
+- Boot into the desktop.
+- Clone and run `bash scripts/install.sh`.
+
+**Note:** Local AI is slower in a VM. The free cloud fallback or official Grok Bot works well.
+
+## What the script does
+
+1. Detects hardware / VM.
+2. Offers base-OS guidance if needed.
+3. Installs solid-dark theme scaffold.
+4. Installs `appctl` (Flatpak search/install/remove).
+5. Installs the System Agent slot (OpenClaw local-first → free cloud → Grok Bot).
+6. Optionally installs the voice bot.
 
 ## After install
 
-Open Steam. Set a solid black wallpaper in your desktop settings. Done.
+```bash
+grok-agent launch
+appctl search firefox
+```
 
-See [TONIGHT.md](TONIGHT.md) for the older detailed path and [LCD.md](LCD.md) for the full matrix.
+Or use the **System Agent** desktop entry.
+
+The chatbot is a primary interface. Everything that can be done with tools, shell, or files can be done through it.
+
+See also:  
+- `docs/SYSTEM-AGENT.md`  
+- `docs/AGENT.md`  
+- `docs/GROKBOT-SEAMLESS.md`
