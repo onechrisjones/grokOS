@@ -113,14 +113,29 @@ EOF
 
 echo "[+] Config written: ${CONFIG}"
 
-# Install grokOS skill into OpenClaw workspace if present
+# Install grokOS skill into OpenClaw workspace
 OPENCLAW_WS="${HOME}/.openclaw/workspace"
-if [[ -d "${OPENCLAW_WS}" ]] || mkdir -p "${OPENCLAW_WS}/skills" 2>/dev/null; then
-  mkdir -p "${OPENCLAW_WS}/skills"
-  if [[ -f "${REPO_ROOT}/config/grokos-system-skill.md" ]]; then
-    cp "${REPO_ROOT}/config/grokos-system-skill.md" "${OPENCLAW_WS}/skills/grokos.md"
-    echo "[+] grokOS skill installed to OpenClaw workspace"
-  fi
+mkdir -p "${OPENCLAW_WS}/skills" 2>/dev/null || true
+if [[ -f "${REPO_ROOT}/config/grokos-system-skill.md" ]]; then
+  cp "${REPO_ROOT}/config/grokos-system-skill.md" "${OPENCLAW_WS}/skills/grokos.md"
+  echo "[+] grokOS skill installed to OpenClaw workspace"
+fi
+
+# Install terminal interface and appctl
+if [[ -f "${REPO_ROOT}/bin/sysagent" ]]; then
+  cp "${REPO_ROOT}/bin/sysagent" "${GROKOS_BIN}/sysagent"
+  chmod +x "${GROKOS_BIN}/sysagent"
+  echo "[+] sysagent → ~/.local/bin/sysagent"
+fi
+if [[ -f "${REPO_ROOT}/bin/appctl" ]]; then
+  cp "${REPO_ROOT}/bin/appctl" "${GROKOS_BIN}/appctl"
+  chmod +x "${GROKOS_BIN}/appctl"
+  echo "[+] appctl → ~/.local/bin/appctl"
+fi
+if [[ -f "${REPO_ROOT}/bin/grokchat" ]]; then
+  cp "${REPO_ROOT}/bin/grokchat" "${GROKOS_BIN}/grokchat"
+  chmod +x "${GROKOS_BIN}/grokchat"
+  echo "[+] grokchat → ~/.local/bin/grokchat"
 fi
 
 # Helper CLI
@@ -154,7 +169,7 @@ case "${1:-status}" in
   launch|start|"")
     case "${SLOT}" in
       grokbot) command -v grok-bot && exec grok-bot || echo "Grok Bot not installed" ;;
-      *) command -v openclaw && exec openclaw || command -v grokchat && exec grokchat || echo "No local agent found" ;;
+      *) command -v sysagent && exec sysagent || command -v openclaw && exec openclaw || command -v grokchat && exec grokchat || echo "No local agent found" ;;
     esac
     ;;
   *) echo "Usage: grok-agent {status|use|launch}" ;;
@@ -168,16 +183,17 @@ cat > "${HOME}/.local/share/applications/grokos-system-agent.desktop" <<EOF
 [Desktop Entry]
 Name=System Agent
 Comment=grokOS integral agent — local LLM first
-Exec=${GROKOS_BIN}/grok-agent launch
+Exec=${GROKOS_BIN}/sysagent
 Terminal=true
 Type=Application
 Categories=System;Utility;
-Keywords=agent;grok;chat;ai;openclaw;
+Keywords=agent;grok;chat;ai;sysagent;
 EOF
 
 echo
 echo "=== System Agent slot ready ==="
-echo "Launch:  grok-agent launch"
+echo "Launch:  sysagent"
+echo "         grok-agent launch"
 echo "Status:  grok-agent status"
 echo "Switch:  grok-agent use local|cloud|grokbot"
 echo
