@@ -1,31 +1,26 @@
-# grokOS Theme — Dark Michroma / Phosphor
+# Theme — No Brand
 
-**One look across every machine.**
+**Solid dark. Nothing else.**
 
 ## Direction
 
-- **Font**: Michroma or Eurostile (geometric, wide, technical, early-system)
-- **Color**: Pure black background + bright phosphor green (or pure white monochrome)
-- **Icons**: Phosphor-style, 1-color, geometric, terminal-inspired
-- **Desktop**: Dark everywhere. No light themes.
-- **Boot / splash**: ASCII or monospaced phosphor green
+- Pure black background
+- Dark mode everywhere
+- No logos, no wordmarks, no forced identity
+- System stays quiet
+- Geometric type if you want it; default system font is fine
 
-## Applied in
+## Applied by
 
-- First-boot script (`scripts/first-boot.sh`) sets dark mode defaults where possible
-- All generated artwork (wordmarks, icons, boot screens) follows this direction
-- Docs and UI mockups stay consistent with it
+- `scripts/install.sh` tries to create and set a solid black wallpaper
+- First-boot sets dark mode preference where the desktop supports it
+- Overlays are optional and do not force branding
 
-## Implementation notes
+## Desktop notes
 
-| Desktop | How to apply |
-|---------|--------------|
-| **KDE Plasma** (Fedora Asahi) | Breeze Dark + custom color scheme (black + phosphor green). Install Michroma if available or use a close geometric sans. |
-| **Hyprland** (Omarchy) | Edit `~/.config/hypr/` colors and fonts. Use a phosphor green accent. |
-| **Both** | Prefer Flatpak apps that respect system dark theme. |
+| Desktop | Action |
+|---------|--------|
+| KDE Plasma | Breeze Dark or solid black wallpaper |
+| Hyprland / Omarchy | Dark colors, black background |
 
-## Assets
-
-Monochrome and phosphor-green wordmarks, icons, and boot screens live in the project history and can be regenerated in the same style.
-
-This is the visual LCD.
+The look is the absence of look. Set the black wallpaper and leave it.
