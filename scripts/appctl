@@ -1,0 +1,63 @@
+#!/bin/sh
+# appctl — simple app manager CLI
+# Bot/MCP friendly. Plain text output.
+# Requires Flatpak. Optional layers noted.
+
+set -e
+
+cmd="$1"
+shift || true
+
+case "$cmd" in
+  search)
+    flatpak search "$*" || echo "No results or Flatpak not ready."
+    ;;
+  install)
+    if [ -z "$1" ]; then
+      echo "Usage: appctl install <flatpak-id>"
+      exit 1
+    fi
+    flatpak install -y --user flathub "$1" || flatpak install -y flathub "$1"
+    ;;
+  list)
+    flatpak list --app
+    ;;
+  remove)
+    if [ -z "$1" ]; then
+      echo "Usage: appctl remove <flatpak-id>"
+      exit 1
+    fi
+    flatpak uninstall -y --user "$1" || flatpak uninstall -y "$1"
+    ;;
+  android)
+    echo "Android / Waydroid layer:"
+    if command -v waydroid >/dev/null 2>&1; then
+      waydroid status || echo "Waydroid installed but not running."
+    else
+      echo "Not installed. See docs/ANDROID-LAYER.md"
+    fi
+    ;;
+  macos)
+    echo "macOS VM layer:"
+    echo "Optional. Requires UTM or virt-manager + Apple ID. See docs/MACOS-LAYER.md"
+    ;;
+  ui)
+    if command -v plasma-discover >/dev/null 2>&1; then
+      plasma-discover &
+    elif command -v gnome-software >/dev/null 2>&1; then
+      gnome-software &
+    else
+      echo "No Discover/Software found. Use 'appctl search' / 'appctl install'."
+    fi
+    ;;
+  *)
+    echo "appctl — app manager"
+    echo "  search <term>"
+    echo "  install <id>"
+    echo "  list"
+    echo "  remove <id>"
+    echo "  android"
+    echo "  macos"
+    echo "  ui"
+    ;;
+esac
