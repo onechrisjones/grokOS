@@ -1,62 +1,179 @@
-#!/bin/sh
-# grokOS simple install
-# Minimal. Solid dark. No forced branding.
-# Run as normal user.
+#!/usr/bin/env bash
+# grokOS top-level installer
+# Normie-friendly one-script path.
+# Works on:
+#   - Native Apple Silicon (Fedora Asahi Remix / Omarchy)
+#   - x86 bare metal or VM (Omarchy preferred)
+#   - Parallels / VMware / other VMs
 
-set -e
+set -euo pipefail
 
-SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+GROKOS_BIN="${HOME}/.local/bin"
+GROKOS_CONFIG="${HOME}/.config/grokos"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-echo "=== install ==="
+mkdir -p "${GROKOS_BIN}" "${GROKOS_CONFIG}" "${HOME}/.local/share/applications"
 
-if [ -f "$SCRIPT_DIR/first-boot.sh" ]; then
-  sh "$SCRIPT_DIR/first-boot.sh"
+clear || true
+echo "=========================================="
+echo "  grokOS"
+echo "  Chatbot-first Linux. Solid dark. No branding."
+echo "=========================================="
+echo
+
+# --- Environment detection ---
+RAM_GB=$(awk '/MemTotal/ {printf "%.0f", $2/1024/1024}' /proc/meminfo 2>/dev/null || echo 4)
+ARCH=$(uname -m)
+VIRT=$(systemd-detect-virt 2>/dev/null || echo "none")
+IS_VM=0
+IS_APPLE_SILICON=0
+
+if [[ "$VIRT" != "none" && "$VIRT" != "unknown" ]]; then
+  IS_VM=1
+fi
+
+if [[ "$ARCH" == "aarch64" ]] && (grep -qi apple /proc/cpuinfo 2>/dev/null || [[ -d /sys/firmware/devicetree ]] || command -v mlx-omarchy-info >/dev/null 2>&1); then
+  IS_APPLE_SILICON=1
+fi
+
+echo "Detected:"
+echo "  Arch:     $ARCH"
+echo "  RAM:      ~${RAM_GB} GB"
+if [[ $IS_APPLE_SILICON -eq 1 ]]; then
+  echo "  Hardware: Apple Silicon (native preferred)"
+elif [[ $IS_VM -eq 1 ]]; then
+  echo "  Hardware: Virtual machine ($VIRT)"
 else
-  echo "first-boot.sh not found."
-  exit 1
+  echo "  Hardware: x86 bare metal or other"
+fi
+echo
+
+# --- Guided path ---
+echo "Choose your path:"
+echo "  1) I already have Linux running (Asahi, Omarchy, or any Wayland desktop)"
+echo "  2) I need help installing the base OS first"
+echo "  3) Just install the grokOS layer now (theme + appctl + agent)"
+read -r -p "Choice [1/2/3]: " PATH_CHOICE
+PATH_CHOICE=${PATH_CHOICE:-3}
+
+if [[ "$PATH_CHOICE" == "2" ]]; then
+  echo
+  echo "=== Base OS install guidance ==="
+  if [[ $IS_APPLE_SILICON -eq 1 ]]; then
+    echo "Native Apple Silicon (MacBook / iMac / Studio):"
+    echo "  From macOS Terminal run:"
+    echo "    curl https://alx.sh | sh"
+    echo "  This installs Fedora Asahi Remix (KDE Plasma, Wayland-only)."
+    echo "  After reboot into Linux, re-run this script."
+    echo "  Docs: https://asahilinux.org"
+  elif [[ $IS_VM -eq 1 ]]; then
+    echo "Virtual machine ($VIRT):"
+    echo "  Recommended: Install Omarchy (Arch + Hyprland) inside the VM."
+    echo "  Download ISO: https://omarchy.org"
+    echo "  Or on a fresh Arch VM:"
+    echo "    wget -qO- https://omarchy.org/install | bash"
+    echo "  Note: Local AI will be slower in a VM. Cloud agent works fine."
+  else
+    echo "x86 bare metal:"
+    echo "  Recommended: Omarchy (Arch + Hyprland)"
+    echo "  Download ISO: https://omarchy.org"
+    echo "  Or on fresh Arch:"
+    echo "    wget -qO- https://omarchy.org/install | bash"
+  fi
+  echo
+  echo "After the base OS is running and you are in a Wayland desktop, re-run:"
+  echo "  bash scripts/install.sh"
+  exit 0
 fi
 
-if [ -f "$SCRIPT_DIR/apply-overlays.sh" ]; then
-  sh "$SCRIPT_DIR/apply-overlays.sh"
+echo
+echo "Installing grokOS layer..."
+echo
+
+# --- Theme ---
+echo "[1/4] Theme (solid dark, no branding)"
+mkdir -p "${HOME}/.config/hypr" "${HOME}/.config/grokos/theme"
+if [[ ! -f "${HOME}/.config/hypr/grokos-theme.conf" ]]; then
+  cat > "${HOME}/.config/hypr/grokos-theme.conf" << 'EOF'
+# grokOS theme overlay
+# Solid dark, high contrast, no branding
+general {
+    gaps_in = 4
+    gaps_out = 8
+    border_size = 1
+    col.active_border = rgba(00ff88ee)
+    col.inactive_border = rgba(333333aa)
+}
+decoration {
+    rounding = 0
+    blur { enabled = false }
+}
+misc {
+    background_color = rgb(000000)
+}
+EOF
+  echo "[+] Theme snippet written to ~/.config/hypr/grokos-theme.conf"
+  echo "    Add this line to your hyprland.conf if not present:"
+  echo "    source = ~/.config/hypr/grokos-theme.conf"
 fi
 
-# Make appctl available
-if [ -f "$SCRIPT_DIR/appctl" ]; then
-  mkdir -p "$HOME/.local/bin"
-  cp "$SCRIPT_DIR/appctl" "$HOME/.local/bin/appctl"
-  chmod +x "$HOME/.local/bin/appctl"
-  echo "appctl installed to ~/.local/bin (add to PATH if needed)"
+# --- appctl ---
+echo
+echo "[2/4] appctl (Flatpak app manager)"
+cat > "${GROKOS_BIN}/appctl" << 'EOF'
+#!/usr/bin/env bash
+# grokOS appctl — Flatpak primary
+set -euo pipefail
+cmd="${1:-}"
+shift || true
+case "$cmd" in
+  search)   flatpak search "$@" ;;
+  install)  flatpak install -y flathub "$@" ;;
+  remove|uninstall) flatpak uninstall -y "$@" ;;
+  list)     flatpak list "$@" ;;
+  update)   flatpak update -y "$@" ;;
+  *) echo "Usage: appctl {search|install|remove|list|update} [args]"; exit 1 ;;
+esac
+EOF
+chmod +x "${GROKOS_BIN}/appctl"
+echo "[+] appctl → ~/.local/bin/appctl"
+
+# --- System Agent ---
+echo
+echo "[3/4] System Agent (local LLM first, free cloud fallback, Grok Bot option)"
+if [[ -f "${SCRIPT_DIR}/install-system-agent.sh" ]]; then
+  bash "${SCRIPT_DIR}/install-system-agent.sh"
+else
+  echo "[!] install-system-agent.sh missing — run it manually later"
 fi
 
-# Minimal default apps
-echo "Installing minimal defaults if missing..."
-flatpak install -y --user flathub org.mozilla.firefox 2>/dev/null || true
-flatpak install -y --user flathub org.kde.okular 2>/dev/null || true
-
-# Solid black wallpaper
-WALLPAPER="$HOME/.local/share/wallpapers/solid-black.png"
-mkdir -p "$(dirname "$WALLPAPER")"
-if command -v convert >/dev/null 2>&1; then
-  convert -size 1920x1080 xc:black "$WALLPAPER" 2>/dev/null || true
-elif command -v magick >/dev/null 2>&1; then
-  magick -size 1920x1080 xc:black "$WALLPAPER" 2>/dev/null || true
+# --- Optional voice ---
+echo
+echo "[4/4] Optional"
+read -r -p "Install offline voice bot? [y/N]: " VOICE
+if [[ "${VOICE,,}" == "y" && -f "${SCRIPT_DIR}/install-voice-bot.sh" ]]; then
+  bash "${SCRIPT_DIR}/install-voice-bot.sh" || true
 fi
 
-if [ -f "$WALLPAPER" ] && command -v plasma-apply-wallpaperimage >/dev/null 2>&1; then
-  plasma-apply-wallpaperimage "$WALLPAPER" 2>/dev/null || true
+# --- Done ---
+echo
+echo "=========================================="
+echo "  grokOS layer ready"
+echo "=========================================="
+echo
+echo "Start the agent:"
+echo "  grok-agent launch"
+echo
+echo "Or use the desktop entry: System Agent"
+echo
+echo "App management:"
+echo "  appctl search firefox"
+echo "  # or just ask the chatbot"
+echo
+if [[ $IS_VM -eq 1 ]]; then
+  echo "Note: Running in a VM ($VIRT)."
+  echo "Local models will be slower. Free cloud or Grok Bot is recommended."
 fi
-
-# Optional: ArtCraft launcher
-echo ""
-echo "Optional: Install ArtCraft Launcher? (y/N)"
-read -r ARTCRAFT
-if [ "$ARTCRAFT" = "y" ] || [ "$ARTCRAFT" = "Y" ]; then
-  flatpak remote-add --user --if-not-exists artcraft-oci https://getartcraft.com/artcraft-oci.flatpakrepo || true
-  flatpak install -y --user artcraft-oci ai.storyteller.artcraft-launcher || echo "See docs/ARTCRAFT.md"
-fi
-
-echo ""
-echo "=== done ==="
-echo "Solid dark. No branding forced."
-echo "App manager: appctl search <term>  |  appctl ui"
-echo "Steam: flatpak run com.valvesoftware.Steam"
+echo
+echo "The chatbot is a primary way to operate the machine."
+echo "Docs: docs/INSTALL.md  docs/SYSTEM-AGENT.md"
