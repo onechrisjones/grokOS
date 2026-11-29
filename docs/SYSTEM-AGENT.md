@@ -26,12 +26,12 @@ It is built on **OpenClaw** (the open-source local-first agent runtime) with a c
 - Hardware-aware installer that sets the best default
 - Shared tool surface so any agent in the slot can drive the OS
 - grokOS-aware OpenClaw skill installed automatically (`~/.openclaw/workspace/skills/grokos.md`)
-- Voice bot, `grokchat`, and `grok-build` can share the same backend
+- Voice bot, `grokchat`, and `sysagent` can share the same backend
 
 ## Terminal interface
 
 ```bash
-grok-build
+sysagent
 ```
 
 Dedicated terminal UI for the same System Agent. Shows the capacity bar, current backend, and latency. Same tools as the chat client.
@@ -45,10 +45,10 @@ grokchat             # lighter chatbot client
 
 ## Capacity indicators
 
-Both `grok-build` and `grokchat` show a live status line:
+Both `sysagent` and `grokchat` show a live status line:
 
 ```
- grok-build │ local │ phi4-mini │ ctx ████░░░░░░ 40% │ READY  1200ms
+ sysagent │ local │ phi4-mini │ ctx ████░░░░░░ 40% │ READY  1200ms
 ```
 
 - Context fill percentage (relative to a small-model budget)
