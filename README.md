@@ -1,53 +1,50 @@
 # grokOS
 
-**The lowest common denominator Linux desktop that actually runs bare metal on old x86, Intel Macs, and Apple Silicon (M1–M5 + MacBook Neo).**
+**A curated bare-metal Linux desktop for old x86, Intel Macs, and Apple Silicon.**
 
-We ditched FreeBSD. Linux + Asahi gets us further, faster, on more machines.
+Lowest common denominator that actually installs and runs. Dark phosphor look. Wayland. Steam + Flatpak. Optional store layers on top.
 
-**Look**: Dark Michroma/Eurostile + phosphor icons. One visual language everywhere. See [docs/THEME.md](docs/THEME.md).
+## Status
 
-**Custom OS path**: We are merging branding, overlays, and defaults into something that feels like one OS. See [docs/CUSTOM-OS.md](docs/CUSTOM-OS.md).
+Mature LCD as of November 2026. See [docs/STATUS.md](docs/STATUS.md).
 
-## LCD Strategy (Lowest Common Denominator)
+| Hardware | Base | Ready? |
+|----------|------|--------|
+| Old x86 / beige boxes | Fedora or Omarchy | Yes — install tonight |
+| Intel MacBooks | Fedora or Omarchy | Yes — install tonight |
+| M1 / M2 | Fedora Asahi Remix | Daily driver |
+| M3 | Fedora Asahi or Omarchy/Aurora | Usable |
+| M4 / M5 / MacBook Neo | Aurora / Omarchy Mac | Experimental |
 
-One curated desktop experience on top of:
+## Get Started
 
-| Hardware | Base | Status (Nov 2026) |
-|----------|------|-------------------|
-| **Old x86 / beige boxes** | Fedora or Omarchy | Mature. Install tonight. |
-| **Intel MacBooks** | Fedora or Omarchy | Mature. Install tonight. |
-| **M1 / M2** | **Fedora Asahi Remix** | Daily driver quality. |
-| **M3** | Fedora Asahi Remix or Omarchy/Aurora | Usable, GPU still limited. |
-| **M4 / M5 / MacBook Neo** | Aurora / Omarchy Mac | Experimental. Boot + some features. |
+**[docs/TONIGHT.md](docs/TONIGHT.md)** — full path.
 
-**Steam + Flatpak** work on all of the above. **Wayland** is the display server.
+```sh
+# M1/M2
+curl https://alx.sh | sh
 
-## Get Started Tonight
+# Then on any install
+git clone https://github.com/onechrisjones/grokOS.git
+cd grokOS
+sh scripts/first-boot.sh
+sh scripts/apply-overlays.sh
+```
 
-See **[docs/TONIGHT.md](docs/TONIGHT.md)** for the full path.
+## What you get
 
-- **M1/M2**: `curl https://alx.sh | sh` → then `scripts/first-boot.sh`  
-  Details: [docs/hardware/FEDORA-ASAHI.md](docs/hardware/FEDORA-ASAHI.md)
-- **x86 / Intel**: Fedora or Omarchy ISO → then `scripts/first-boot.sh`  
-  Details: [docs/hardware/OMARCHY.md](docs/hardware/OMARCHY.md)
+- Wayland desktop
+- Steam + Flatpak/Flathub
+- System that identifies as grokOS
+- Dark phosphor direction
+- Optional macOS / Android / Windows layers (documented, separate)
 
-Full matrix: [docs/LCD.md](docs/LCD.md)  
-Theme: [docs/THEME.md](docs/THEME.md)  
-Custom path: [docs/CUSTOM-OS.md](docs/CUSTOM-OS.md)
+## Docs
 
-## Goals
+- [LCD](docs/LCD.md) — hardware matrix
+- [THEME](docs/THEME.md) — look
+- [CUSTOM-OS](docs/CUSTOM-OS.md) — how we own it
+- [TONIGHT](docs/TONIGHT.md) — install now
+- [STATUS](docs/STATUS.md) — current state
 
-1. Curated, consistent desktop experience across x86 and Apple Silicon.
-2. Steam + Flatpak/Flathub as the App Store layer.
-3. Honest hardware tiers. No pretending Neo is a daily driver yet.
-4. Track and contribute to Asahi / Aurora progress.
-5. One dark phosphor visual language.
-6. Own branding and overlays that turn the base into grokOS.
-
-## Philosophy
-
-Bare metal. No virtualization required for the supported targets. Ship what works today, document what is experimental, and keep the LCD as wide as possible.
-
----
-
-*Pivoted because someone said "fuck it, ditch FreeBSD — what gets us furthest?"*
+Bare metal. Honest tiers. Ships what works today.
