@@ -12,7 +12,17 @@
 curl -fsSL https://raw.githubusercontent.com/onechrisjones/grokOS/main/scripts/install.sh | sh
 ```
 
-Set a solid black wallpaper after. Done.
+## App Manager
+
+CLI + UI. Huge Flathub library. Optional Play Store / App Store layers.
+
+```sh
+appctl search krita
+appctl install org.kde.krita
+appctl ui
+```
+
+See [docs/APP-MANAGER.md](docs/APP-MANAGER.md).
 
 ## Hardware
 
@@ -26,7 +36,7 @@ Set a solid black wallpaper after. Done.
 ## Docs
 
 - [INSTALL](docs/INSTALL.md) — click-through + caveats
-- [TONIGHT](docs/TONIGHT.md) — short version
+- [APP-MANAGER](docs/APP-MANAGER.md) — CLI + stores
 - [LCD](docs/LCD.md) — full matrix
 - [STATUS](docs/STATUS.md) — current state
 
