@@ -1,46 +1,45 @@
 # grokOS Project Plan — Linux LCD Edition
 
-## Direction Change
+## Direction
 
-FreeBSD was the original target. Reality check: Asahi Linux is years ahead on Apple Silicon. We are now mapping the **lowest common denominator** Linux desktop that runs bare metal on the widest set of machines.
+FreeBSD was the original target. We pivoted to the lowest common denominator Linux desktop that runs bare metal on the widest set of machines.
 
-**Display server decision: Wayland.**
-Apple Silicon effectively requires it. Asahi does not support native X11. Omarchy is Hyprland. We ship Wayland everywhere.
+**Locked**: Wayland, dark phosphor theme, Flatpak + Steam, optional separate store layers.
 
-## Phase 0: Foundation (Now)
+## Phase 0: Foundation — Done
 
 - [x] Pivot to Linux
-- [x] Document LCD matrix (`docs/LCD.md`)
-- [x] Choose display server: **Wayland**
-- [ ] Steam + Flatpak baseline (script exists)
+- [x] Document LCD matrix
+- [x] Wayland as the display server
+- [x] Steam + Flatpak baseline
 
-## Phase 1: Working LCD
+## Phase 1: Working LCD — Done
 
-- Curated package list / first-boot script that works on both Fedora and Omarchy
-- Consistent theming and defaults (phosphor / Michroma direction)
-- Steam install path (native or Flatpak)
-- Flatpak/Flathub as the App Store equivalent
-- Hardware notes for Intel Macs and old x86
+- [x] First-boot script (Fedora + Omarchy)
+- [x] Overlay applicator (branding, os-release, MOTD, fastfetch)
+- [x] Theme direction documented and partially applied
+- [x] Hardware notes for x86, Intel Macs, Apple Silicon
+- [x] Optional layers (macOS / Android / Windows) documented
 
-## Phase 2: Apple Silicon Polish
+## Phase 2: Polish — Ongoing
 
-- Officially recommend Fedora Asahi Remix for M1/M2
-- Track Aurora / Omarchy Mac for M3–M5 + Neo
-- Contribute or document workarounds as features land
-- Keep one kernel story for all Apple Silicon where possible
+- Official Fedora Asahi path for M1/M2
+- Track Aurora / Omarchy Mac for M3–Neo
+- Real hardware testing reports
+- Stronger theme assets (wallpaper, Plymouth)
 
-## Phase 3: Unification
+## Phase 3: Unification — Later
 
-- Single install experience or clear dual-path docs
-- Automated testing matrix
-- Community hardware reports
+- Clearer single-path docs or custom ISO
+- Community reports
 
 ## Non-goals
 
 - Pretending MacBook Neo is a daily driver today
-- Rebuilding the kernel from scratch
-- Being a full macOS clone
-- Shipping the real Mac App Store
+- Rebuilding the kernel
+- Native Mac App Store
 - Supporting native X11
 
 Ship the widest LCD that works tonight. Expand as Asahi and Aurora expand.
+
+Current status: [STATUS.md](STATUS.md)
