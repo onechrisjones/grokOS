@@ -1,0 +1,161 @@
+#!/usr/bin/env python3
+"""
+sysagent — terminal interface for the grokOS System Agent.
+Clean, status-aware TUI. Same agent, same tools, capacity visible.
+"""
+import json, subprocess, urllib.request, time, sys
+from pathlib import Path
+
+CONFIG = Path.home() / ".config/grokos/system-agent.conf"
+SYSTEM = """You are the grokOS system agent.
+You control the machine. Use tools. Do not describe — act.
+
+Tools: appctl, shell, file, status, desktop, network, display, print, audio, power, input, time.
+Everyday System Settings (WiFi, Bluetooth, display mirror, print, volume, power, keyboard, timezone) are expected to work.
+Be concise. Confirm what you did.
+"""
+
+def load_config():
+    cfg = {}
+    p = CONFIG if CONFIG.exists() else Path.home() / ".config/grokos/agent.conf"
+    if p.exists():
+        for line in p.read_text().splitlines():
+            if "=" in line and not line.startswith("#"):
+                k, v = line.split("=", 1)
+                cfg[k.strip()] = v.strip()
+    return cfg
+
+def estimate_tokens(messages):
+    return sum(len(json.dumps(m)) for m in messages) // 4
+
+def status_bar(messages, model, backend, latency=None):
+    tokens = estimate_tokens(messages)
+    limit = 6000
+    pct = min(100, int(tokens / limit * 100))
+    bar = "█" * (pct // 10) + "░" * (10 - pct // 10)
+    state = "READY" if pct < 50 else ("BUSY" if pct < 80 else "NEAR LIMIT")
+    lat = f" {latency}ms" if latency else ""
+    return f" sysagent │ {backend} │ {model} │ ctx {bar} {pct}% │ {state}{lat} "
+
+def call_llm(messages, base, key, model):
+    url = base.rstrip("/") + "/chat/completions"
+    payload = {
+        "model": model or "default",
+        "messages": messages,
+        "tools": [
+            {"type": "function", "function": {"name": "appctl", "description": "Manage apps", "parameters": {"type": "object", "properties": {"args": {"type": "string"}}}}},
+            {"type": "function", "function": {"name": "shell", "description": "Run command", "parameters": {"type": "object", "properties": {"cmd": {"type": "string"}}}}},
+            {"type": "function", "function": {"name": "file", "description": "File ops", "parameters": {"type": "object", "properties": {"op": {"type": "string"}, "path": {"type": "string"}, "content": {"type": "string"}}}}},
+            {"type": "function", "function": {"name": "status", "description": "System status", "parameters": {"type": "object", "properties": {}}}},
+            {"type": "function", "function": {"name": "network", "description": "WiFi/Bluetooth", "parameters": {"type": "object", "properties": {"action": {"type": "string"}}}}},
+            {"type": "function", "function": {"name": "display", "description": "Display", "parameters": {"type": "object", "properties": {"action": {"type": "string"}}}}},
+            {"type": "function", "function": {"name": "print", "description": "Print", "parameters": {"type": "object", "properties": {"action": {"type": "string"}, "file": {"type": "string"}}}}},
+            {"type": "function", "function": {"name": "audio", "description": "Audio", "parameters": {"type": "object", "properties": {"action": {"type": "string"}, "value": {"type": "string"}}}}},
+            {"type": "function", "function": {"name": "power", "description": "Power", "parameters": {"type": "object", "properties": {"action": {"type": "string"}}}}},
+        ],
+        "tool_choice": "auto",
+    }
+    data = json.dumps(payload).encode()
+    req = urllib.request.Request(url, data=data, headers={
+        "Content-Type": "application/json",
+        "Authorization": f"Bearer {key}" if key else "",
+    })
+    t0 = time.time()
+    with urllib.request.urlopen(req, timeout=120) as resp:
+        result = json.load(resp)
+    return result, int((time.time() - t0) * 1000)
+
+def run_tool(name, args):
+    if name == "appctl":
+        return subprocess.getoutput(f"appctl {args.get('args','')}")
+    if name == "shell":
+        return subprocess.getoutput(args.get("cmd", ""))
+    if name == "file":
+        op, path = args.get("op"), args.get("path")
+        if op == "read":
+            return Path(path).read_text(errors="ignore")[:4000]
+        if op == "write":
+            Path(path).write_text(args.get("content",""))
+            return "written"
+        if op == "list":
+            return subprocess.getoutput(f"ls -la {path}")
+    if name == "status":
+        return subprocess.getoutput("free -h; df -h /; uptime")
+    if name == "network":
+        a = args.get("action", "")
+        if a == "wifi-on": return subprocess.getoutput("nmcli radio wifi on")
+        if a == "wifi-off": return subprocess.getoutput("nmcli radio wifi off")
+        if a == "bt-on": return subprocess.getoutput("bluetoothctl power on")
+        if a == "bt-off": return subprocess.getoutput("bluetoothctl power off")
+        return subprocess.getoutput("nmcli device status; bluetoothctl show")
+    if name == "display":
+        if args.get("action") == "list":
+            return subprocess.getoutput("hyprctl monitors")
+        return subprocess.getoutput("hyprctl monitors")
+    if name == "print":
+        if args.get("action") == "list":
+            return subprocess.getoutput("lpstat -p -d")
+        if args.get("file"):
+            return subprocess.getoutput(f"lp {args['file']}")
+        return subprocess.getoutput("lpstat -p")
+    if name == "audio":
+        a = args.get("action", "")
+        if a == "volume":
+            return subprocess.getoutput(f"wpctl set-volume @DEFAULT_AUDIO_SINK@ {args.get('value','50%')}")
+        if a == "mute":
+            return subprocess.getoutput("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle")
+        return subprocess.getoutput("wpctl status")
+    if name == "power":
+        if args.get("action") == "status":
+            return subprocess.getoutput("upower -i $(upower -e | grep BAT) 2>/dev/null || echo 'no battery'")
+        return subprocess.getoutput("cat /sys/class/power_supply/BAT*/status 2>/dev/null || echo 'AC'")
+    return "unknown tool"
+
+def main():
+    cfg = load_config()
+    base = cfg.get("LOCAL_URL") or cfg.get("REMOTE_URL") or "http://127.0.0.1:11434/v1"
+    key = cfg.get("CLOUD_KEY") or cfg.get("REMOTE_KEY") or ""
+    model = cfg.get("LOCAL_MODEL") or "default"
+    backend = "local"
+    try:
+        urllib.request.urlopen(base + "/models", timeout=2)
+    except Exception:
+        backend = "remote"
+
+    messages = [{"role": "system", "content": SYSTEM}]
+    print("\n" + status_bar(messages, model, backend))
+    print(" grokOS System Agent terminal interface")
+    print(" Type a request or 'exit'\n")
+
+    while True:
+        try:
+            line = input("sysagent > ").strip()
+        except (EOFError, KeyboardInterrupt):
+            print()
+            break
+        if line.lower() in ("exit", "quit"):
+            break
+        if not line:
+            continue
+        messages.append({"role": "user", "content": line})
+        try:
+            resp, latency = call_llm(messages, base, key, model)
+            choice = resp["choices"][0]["message"]
+            messages.append(choice)
+            print(status_bar(messages, model, backend, latency))
+            if choice.get("tool_calls"):
+                for tc in choice["tool_calls"]:
+                    fn = tc["function"]
+                    args = json.loads(fn.get("arguments") or "{}")
+                    result = run_tool(fn["name"], args)
+                    messages.append({"role": "tool", "tool_call_id": tc["id"], "content": result[:8000]})
+                continue
+            print(choice.get("content") or "")
+            if estimate_tokens(messages) > 4800:
+                print("\n[near limit] Switch to cloud or Grok Bot for longer tasks.")
+        except Exception as e:
+            print(f"[error] {e}")
+            print("Tip: grok-agent use cloud")
+
+if __name__ == "__main__":
+    main()
