@@ -1,0 +1,182 @@
+#!/usr/bin/env python3
+"""
+grokOS chatbot — primary OS interface with capacity indicators.
+Shows context fill, latency, backend, and fallback hints so the user
+knows when a small local model (Phi-4-mini etc.) is near its limit.
+"""
+import os, sys, json, subprocess, urllib.request, time
+from pathlib import Path
+
+CONFIG = Path.home() / ".config/grokos/agent.conf"
+SYSTEM = """You are the grokOS system agent. You are an integral part of the operating system.
+You can and must do everything the user asks by using tools.
+Never just describe how to do something if you can do it yourself.
+
+Available tools:
+- appctl: search/install/list/remove applications (Flatpak primary)
+- shell: run any shell command
+- file: read, write, or list files
+- status: system status (memory, disk, processes, network)
+- desktop: launch apps or control Wayland
+- network: WiFi / Bluetooth on/off, status
+- display: mirror, extend, resolution, brightness
+- print: list printers, print file
+
+Hardware may be limited. Prefer local tools. Be concise. Dark theme, no branding.
+When a task is complete, confirm what you did.
+"""
+
+def load_config():
+    cfg = {}
+    if CONFIG.exists():
+        for line in CONFIG.read_text().splitlines():
+            if "=" in line and not line.startswith("#"):
+                k, v = line.split("=", 1)
+                cfg[k.strip()] = v.strip()
+    return cfg
+
+def estimate_tokens(messages):
+    return sum(len(json.dumps(m)) for m in messages) // 4
+
+def status_line(messages, model, latency_ms=None, backend="local"):
+    tokens = estimate_tokens(messages)
+    limit = 6000
+    pct = min(100, int(tokens / limit * 100))
+    bar = "█" * (pct // 10) + "░" * (10 - pct // 10)
+    lat = f" {latency_ms}ms" if latency_ms else ""
+    state = "READY"
+    if pct >= 80:
+        state = "NEAR LIMIT"
+    elif pct >= 50:
+        state = "BUSY"
+    return f"[{backend}] {model}  ctx {bar} {pct}%  {state}{lat}"
+
+def call_llm(messages, base_url, api_key, model):
+    url = base_url.rstrip("/") + "/chat/completions"
+    payload = {
+        "model": model or "default",
+        "messages": messages,
+        "tools": [
+            {"type": "function", "function": {"name": "appctl", "description": "Manage apps", "parameters": {"type": "object", "properties": {"args": {"type": "string"}}}}},
+            {"type": "function", "function": {"name": "shell", "description": "Run shell command", "parameters": {"type": "object", "properties": {"cmd": {"type": "string"}}}}},
+            {"type": "function", "function": {"name": "file", "description": "File ops", "parameters": {"type": "object", "properties": {"op": {"type": "string"}, "path": {"type": "string"}, "content": {"type": "string"}}}}},
+            {"type": "function", "function": {"name": "status", "description": "System status", "parameters": {"type": "object", "properties": {}}}},
+            {"type": "function", "function": {"name": "network", "description": "WiFi/Bluetooth", "parameters": {"type": "object", "properties": {"action": {"type": "string"}, "device": {"type": "string"}}}}},
+            {"type": "function", "function": {"name": "display", "description": "Display control", "parameters": {"type": "object", "properties": {"action": {"type": "string"}, "output": {"type": "string"}}}}},
+            {"type": "function", "function": {"name": "print", "description": "Print", "parameters": {"type": "object", "properties": {"action": {"type": "string"}, "file": {"type": "string"}}}}},
+        ],
+        "tool_choice": "auto",
+    }
+    data = json.dumps(payload).encode()
+    req = urllib.request.Request(url, data=data, headers={
+        "Content-Type": "application/json",
+        "Authorization": f"Bearer {api_key}" if api_key else "",
+    })
+    t0 = time.time()
+    with urllib.request.urlopen(req, timeout=120) as resp:
+        result = json.load(resp)
+    latency = int((time.time() - t0) * 1000)
+    return result, latency
+
+def run_tool(name, args):
+    if name == "appctl":
+        return subprocess.getoutput(f"appctl {args.get('args','')}")
+    if name == "shell":
+        return subprocess.getoutput(args.get("cmd", ""))
+    if name == "file":
+        op, path = args.get("op"), args.get("path")
+        if op == "read":
+            return Path(path).read_text(errors="ignore")[:4000]
+        if op == "write":
+            Path(path).write_text(args.get("content",""))
+            return "written"
+        if op == "list":
+            return subprocess.getoutput(f"ls -la {path}")
+    if name == "status":
+        return subprocess.getoutput("free -h; df -h /; uptime")
+    if name == "network":
+        action = args.get("action", "")
+        if action == "wifi-on":
+            return subprocess.getoutput("nmcli radio wifi on")
+        if action == "wifi-off":
+            return subprocess.getoutput("nmcli radio wifi off")
+        if action == "bt-on":
+            return subprocess.getoutput("bluetoothctl power on")
+        if action == "bt-off":
+            return subprocess.getoutput("bluetoothctl power off")
+        return subprocess.getoutput("nmcli device status; bluetoothctl show")
+    if name == "display":
+        action = args.get("action", "")
+        if action == "mirror":
+            return subprocess.getoutput("hyprctl keyword monitor ,preferred,auto,1")
+        if action == "list":
+            return subprocess.getoutput("hyprctl monitors")
+        return subprocess.getoutput("hyprctl monitors")
+    if name == "print":
+        action = args.get("action", "")
+        if action == "list":
+            return subprocess.getoutput("lpstat -p -d")
+        if action == "print" and args.get("file"):
+            return subprocess.getoutput(f"lp {args['file']}")
+        return subprocess.getoutput("lpstat -p")
+    return "unknown tool"
+
+def main():
+    cfg = load_config()
+    base = cfg.get("REMOTE_URL") or "http://127.0.0.1:8000/v1"
+    key = cfg.get("REMOTE_KEY", "")
+    model = cfg.get("LOCAL_MODEL", "default")
+    backend = "local"
+    if "11434" in base or not cfg.get("REMOTE_URL"):
+        try:
+            urllib.request.urlopen("http://127.0.0.1:8000/v1/models", timeout=2)
+            base = "http://127.0.0.1:8000/v1"
+        except Exception:
+            try:
+                urllib.request.urlopen("http://127.0.0.1:11434/v1/models", timeout=2)
+                base = "http://127.0.0.1:11434/v1"
+            except Exception:
+                backend = "remote"
+
+    messages = [{"role": "system", "content": SYSTEM}]
+    print("grokOS agent")
+    print(status_line(messages, model, backend=backend))
+    print("Type 'exit' to quit. Capacity bar shows when the local model is near its limit.\n")
+
+    while True:
+        try:
+            user_input = input("\n> ").strip()
+        except (EOFError, KeyboardInterrupt):
+            break
+        if user_input.lower() in ("exit", "quit"):
+            break
+        if not user_input:
+            continue
+        messages.append({"role": "user", "content": user_input})
+        try:
+            resp, latency = call_llm(messages, base, key, model)
+            choice = resp["choices"][0]["message"]
+            messages.append(choice)
+            print(status_line(messages, model, latency, backend))
+            if choice.get("tool_calls"):
+                for tc in choice["tool_calls"]:
+                    fn = tc["function"]
+                    args = json.loads(fn.get("arguments") or "{}")
+                    result = run_tool(fn["name"], args)
+                    messages.append({
+                        "role": "tool",
+                        "tool_call_id": tc["id"],
+                        "content": result[:8000],
+                    })
+                continue
+            print(choice.get("content") or "")
+            tokens = estimate_tokens(messages)
+            if tokens > 4800:
+                print("\n[near limit] Local model is filling up. Consider a simpler request or switch to cloud / Grok Bot.")
+        except Exception as e:
+            print(f"[error] {e}")
+            print("Check that your local server or remote endpoint is reachable.")
+            print("Tip: grok-agent use cloud   or   grok-agent use grokbot")
+
+if __name__ == "__main__":
+    main()
