@@ -1,0 +1,16 @@
+# grokOS package list (meta)
+# Install on Fedora or Omarchy after base system
+
+# Common
+flatpak
+# Steam is installed via first-boot as Flatpak
+
+# Theme / branding helpers
+# fonts-michroma or equivalent if available
+# plymouth (for boot theme)
+
+# Optional layers
+# waydroid
+# virt-manager or utm
+
+# This file is the seed for a real meta-package later.
