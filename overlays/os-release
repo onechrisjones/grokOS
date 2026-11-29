@@ -1,0 +1,11 @@
+NAME="grokOS"
+VERSION="1.0"
+ID=grokos
+ID_LIKE="fedora arch"
+PRETTY_NAME="grokOS 1.0 (LCD)"
+HOME_URL="https://github.com/onechrisjones/grokOS"
+DOCUMENTATION_URL="https://github.com/onechrisjones/grokOS"
+SUPPORT_URL="https://github.com/onechrisjones/grokOS"
+BUG_REPORT_URL="https://github.com/onechrisjones/grokOS/issues"
+
+# Drop over /etc/os-release or source it so neofetch / fastfetch / lsb_release show grokOS
