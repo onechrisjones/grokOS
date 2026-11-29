@@ -24,16 +24,31 @@ It is built on **OpenClaw** (the open-source local-first agent runtime) with a c
 - Dedicated config: `~/.config/grokos/system-agent.conf`
 - Desktop entry / launcher that always opens the active agent
 - Hardware-aware installer that sets the best default
-- Shared tool surface (`appctl`, shell, files, status, desktop, network, display, print) so any agent in the slot can drive the OS
+- Shared tool surface so any agent in the slot can drive the OS
 - grokOS-aware OpenClaw skill installed automatically (`~/.openclaw/workspace/skills/grokos.md`)
-- Voice bot and `grokchat` can share the same backend
+- Voice bot, `grokchat`, and `grok-build` can share the same backend
+
+## Terminal interface
+
+```bash
+grok-build
+```
+
+Dedicated terminal UI for the same System Agent. Shows the capacity bar, current backend, and latency. Same tools as the chat client.
+
+Also available:
+
+```bash
+grok-agent launch    # launches the active slot (OpenClaw / grokchat / Grok Bot)
+grokchat             # lighter chatbot client
+```
 
 ## Capacity indicators
 
-The agent UI (`grokchat`) shows a live status line:
+Both `grok-build` and `grokchat` show a live status line:
 
 ```
-[local] phi4-mini  ctx ████░░░░░░ 40%  READY  1200ms
+ grok-build │ local │ phi4-mini │ ctx ████░░░░░░ 40% │ READY  1200ms
 ```
 
 - Context fill percentage (relative to a small-model budget)
@@ -41,18 +56,23 @@ The agent UI (`grokchat`) shows a live status line:
 - State: READY / BUSY / NEAR LIMIT
 - Latency of the last call
 
-When the bar is high the UI suggests switching to free cloud or Grok Bot. This makes the limits of a Phi-4-mini (or any small local model) visible instead of silent.
+When the bar is high the UI suggests switching to free cloud or Grok Bot.
 
-## Everyday system control
+## Everyday System Settings
 
-The agent can:
+The agent can handle the same category of controls a person finds in macOS System Settings:
 
-- Turn WiFi or Bluetooth on/off
-- Mirror or extend displays
-- Print files
-- Launch apps, change settings, run shell commands
+- WiFi / Bluetooth on or off, connect to a network
+- Mirror or extend a display, change resolution or brightness
+- Print a document, list or set printers
+- Volume, mute, switch audio output
+- Battery / power profile
+- Keyboard layout, mouse/trackpad
+- Timezone
+- Launch or close applications
+- Change theme or wallpaper
 
-All of these are reachable through the tool surface (network, display, print, shell, appctl, desktop).
+All of these are reachable through the tool surface (network, display, print, audio, power, shell, appctl, desktop). The agent is expected to do them, not describe how.
 
 ## Install
 
