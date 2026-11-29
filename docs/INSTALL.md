@@ -44,21 +44,20 @@ Then clone and run the grokOS script above.
 2. Offers base-OS guidance if needed.
 3. Installs solid-dark theme scaffold.
 4. Installs `appctl` (Flatpak search/install/remove).
-5. Installs the System Agent slot (OpenClaw local-first → free cloud → Grok Bot).
-6. Optionally installs the voice bot.
+5. Installs `sysagent` (terminal interface) and `grokchat`.
+6. Installs the System Agent slot (OpenClaw local-first → free cloud → Grok Bot).
+7. Optionally installs the voice bot.
 
 ## After install
 
 ```bash
-grok-agent launch
-appctl search firefox
+sysagent                 # terminal interface for the System Agent
+grok-agent launch        # launch the active slot
+appctl search firefox    # search Flatpak apps
 ```
 
 Or use the **System Agent** desktop entry.
 
-The chatbot is a primary interface. Everything that can be done with tools, shell, or files can be done through it.
+The System Agent can control everyday settings (WiFi, Bluetooth, display, audio, power, apps, storage, updates). See `docs/SYSTEM-CONTROLS.md`.
 
-See also:  
-- `docs/SYSTEM-AGENT.md`  
-- `docs/AGENT.md`  
-- `docs/GROKBOT-SEAMLESS.md`
+The chatbot is a primary interface. Everything that can be done with tools, shell, or files can be done through it.

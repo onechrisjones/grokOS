@@ -25,6 +25,7 @@ The script detects your environment and guides you.
   - Local LLM first
   - Free cloud fallback
   - Official Grok Bot or other AI app can take the slot
+- `sysagent` — terminal interface for the System Agent (capacity bar, full tool surface)
 - `appctl` for Flatpak app management
 - Dark theme scaffold
 - Optional offline voice bot
@@ -32,15 +33,18 @@ The script detects your environment and guides you.
 ## After install
 
 ```bash
+sysagent
 grok-agent launch
+appctl search firefox
 ```
 
-The chatbot is a primary way to operate the machine.
+The System Agent is a primary way to operate the machine. It can control WiFi, Bluetooth, display, audio, power, apps, and more. See `docs/SYSTEM-CONTROLS.md`.
 
 ## Docs
 
 - [Install](docs/INSTALL.md)
 - [System Agent](docs/SYSTEM-AGENT.md)
+- [System Controls](docs/SYSTEM-CONTROLS.md)
 - [Agent core](docs/AGENT.md)
 - [Grok Bot seamless](docs/GROKBOT-SEAMLESS.md)
 - [Voice bot](docs/VOICE-BOT.md)
