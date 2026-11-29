@@ -1,50 +1,33 @@
 # grokOS
 
-**A curated bare-metal Linux desktop for old x86, Intel Macs, and Apple Silicon.**
+**Curated bare-metal Linux desktop.** Solid dark. Minimal branding. Wayland. Steam + Flatpak.
 
-Lowest common denominator that actually installs and runs. Dark phosphor look. Wayland. Steam + Flatpak. Optional store layers on top.
+## Install
 
-## Status
-
-Mature LCD as of November 2026. See [docs/STATUS.md](docs/STATUS.md).
-
-| Hardware | Base | Ready? |
-|----------|------|--------|
-| Old x86 / beige boxes | Fedora or Omarchy | Yes — install tonight |
-| Intel MacBooks | Fedora or Omarchy | Yes — install tonight |
-| M1 / M2 | Fedora Asahi Remix | Daily driver |
-| M3 | Fedora Asahi or Omarchy/Aurora | Usable |
-| M4 / M5 / MacBook Neo | Aurora / Omarchy Mac | Experimental |
-
-## Get Started
-
-**[docs/TONIGHT.md](docs/TONIGHT.md)** — full path.
+**[docs/INSTALL.md](docs/INSTALL.md)** — simple path + every major caveat.
 
 ```sh
-# M1/M2
-curl https://alx.sh | sh
-
-# Then on any install
-git clone https://github.com/onechrisjones/grokOS.git
-cd grokOS
-sh scripts/first-boot.sh
-sh scripts/apply-overlays.sh
+# Base first (Asahi for M1/M2, Fedora/Omarchy for x86)
+# Then:
+curl -fsSL https://raw.githubusercontent.com/onechrisjones/grokOS/main/scripts/install.sh | sh
 ```
 
-## What you get
+Set a solid black wallpaper after. Done.
 
-- Wayland desktop
-- Steam + Flatpak/Flathub
-- System that identifies as grokOS
-- Dark phosphor direction
-- Optional macOS / Android / Windows layers (documented, separate)
+## Hardware
+
+| Machine | Ready? |
+|---------|--------|
+| x86 / Intel Mac | Yes |
+| M1 / M2 | Daily driver |
+| M3 | Usable |
+| Neo / M4 / M5 | Experimental |
 
 ## Docs
 
-- [LCD](docs/LCD.md) — hardware matrix
-- [THEME](docs/THEME.md) — look
-- [CUSTOM-OS](docs/CUSTOM-OS.md) — how we own it
-- [TONIGHT](docs/TONIGHT.md) — install now
+- [INSTALL](docs/INSTALL.md) — click-through + caveats
+- [TONIGHT](docs/TONIGHT.md) — short version
+- [LCD](docs/LCD.md) — full matrix
 - [STATUS](docs/STATUS.md) — current state
 
-Bare metal. Honest tiers. Ships what works today.
+Bare metal. Dark. Honest about what works.
