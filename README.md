@@ -15,9 +15,10 @@ The script detects your environment and guides you.
 
 ### Paths
 
+- **Ryoku (recommended)** → Install Ryoku (Arch or CachyOS edition), then run `bash scripts/unbrand-ryoku.sh` followed by `bash scripts/install.sh`.
 - **Native Apple Silicon** → Fedora Asahi Remix (`curl https://alx.sh | sh` from macOS), then this script.
 - **x86 / Omarchy** → Install Omarchy first, then this script.
-- **VM (Parallels / VMware)** → Install Omarchy or Fedora in the VM, then this script. Cloud agent recommended.
+- **VM (Parallels / VMware)** → Install Ryoku or Omarchy in the VM, then this script. Cloud agent recommended.
 
 ## What you get
 
@@ -43,6 +44,7 @@ The System Agent is a primary way to operate the machine. It can control WiFi, B
 ## Docs
 
 - [Install](docs/INSTALL.md)
+- [Ryoku unbrand](docs/RYOKU-UNBRAND.md)
 - [System Agent](docs/SYSTEM-AGENT.md)
 - [System Controls](docs/SYSTEM-CONTROLS.md)
 - [Agent core](docs/AGENT.md)
